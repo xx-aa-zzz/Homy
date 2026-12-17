@@ -24,10 +24,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .ur-wrap svg{width:22px;height:22px;color:#8e8d95;flex-shrink:0;pointer-events:none}
 #msg{color:#ff9a9e;font-size:13px;padding-top:6px}#msg:empty{display:none}
 
-/* بطاقة الفيديو الكبيرة + شريط الوقت */
+/* بطاقة الفيديو + شريط الوقت */
 #pl{background:transparent}
-#vc{margin:2px 6px 12px;background:#0c0c10;border-radius:18px;border:1px solid #ffffff1a;overflow:hidden;box-shadow:0 8px 30px #00000080}
-#st{position:relative;background:#0c0c10;aspect-ratio:4/3;overflow:hidden;direction:ltr;user-select:none;-webkit-user-select:none}
+#vc{margin:0 6px 10px;background:#0c0c10;border-radius:18px;border:1px solid #ffffff1a;overflow:hidden;box-shadow:0 8px 30px #00000080}
+#st{position:relative;background:#0c0c10;aspect-ratio:3/2;overflow:hidden;direction:ltr;user-select:none;-webkit-user-select:none}
 video{width:100%;height:100%;display:block;object-fit:contain}
 #gs{position:absolute;inset:0;touch-action:none}
 #ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--mu);direction:rtl;text-align:center;padding:20px;pointer-events:none;background:#0c0c10;font-size:14px}
@@ -43,7 +43,7 @@ video{width:100%;height:100%;display:block;object-fit:contain}
 #spn.on{display:block}@keyframes s{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){#spn{animation-duration:3s}}
 
-.r1{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--tx);font-variant-numeric:tabular-nums;direction:ltr;padding:2px 14px 10px}
+.r1{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--tx);font-variant-numeric:tabular-nums;direction:ltr;padding:2px 14px 8px}
 #bar{position:relative;flex:1;height:30px;touch-action:none;cursor:pointer}
 #bar:before{content:"";position:absolute;left:0;right:0;top:13px;height:4px;background:var(--tk);border-radius:3px}
 #bf,#pg{position:absolute;top:13px;height:4px;left:0;width:0;border-radius:3px}
@@ -56,14 +56,14 @@ video{width:100%;height:100%;display:block;object-fit:contain}
 #bot{padding:0 12px 4px;direction:ltr}
 
 /* أزرار A-B */
-.ab{display:flex;gap:8px;direction:rtl;margin:0 0 12px}
+.ab{display:flex;gap:8px;direction:rtl;margin:0 0 10px}
 .ab button{flex:1;min-height:46px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:23px;background:var(--sf);border:1px solid #ffffff16;font-size:13px;font-variant-numeric:tabular-nums;padding:0 10px}
 .ab span{direction:rtl}.ab b{width:26px;height:26px;border-radius:50%;background:var(--sf2);display:grid;place-items:center;font-size:12px}
 .ab button.on{border-color:#ffd54a}.ab .on b{background:#ffd54a;color:#000}
 .ab #bc{flex:0 0 48px;border-radius:50%;font-size:16px;color:var(--tx)}
 
 /* أزرار التشغيل */
-.tr{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px;direction:ltr}
+.tr{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px;direction:ltr}
 .rb{width:56px;height:56px;border-radius:50%;color:#fff;display:grid;place-items:center;padding:0;background:var(--sf);border:1px solid #ffffff16}
 .rb svg{width:34px;height:34px}
 .rb.side{width:48px;height:48px}
@@ -73,7 +73,7 @@ video{width:100%;height:100%;display:block;object-fit:contain}
 .rb:active,.ab button:active,.jp button:active,.sps #lp:active{transform:scale(.94)}
 
 /* شريط السرعة والتكرار المدمج */
-.sps{display:flex;align-items:center;gap:8px;direction:rtl;background:var(--sf);border:1px solid #ffffff16;border-radius:18px;padding:6px 10px;min-height:50px;margin:0 0 12px}
+.sps{display:flex;align-items:center;gap:8px;direction:rtl;background:var(--sf);border:1px solid #ffffff16;border-radius:18px;padding:6px 10px;min-height:50px;margin:0 0 10px}
 .sps #lp{display:flex;align-items:center;gap:5px;padding:6px 8px;border-radius:12px;color:#fff;font-size:13px;white-space:nowrap}
 .sps #lp svg{width:20px;height:20px;flex-shrink:0}
 .sps #lp.on{background:var(--ac)}
