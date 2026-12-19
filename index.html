@@ -19,10 +19,11 @@
 html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,"Segoe UI",Tahoma,sans-serif}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.w{max-width:600px;margin:auto;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+.w{max-width:600px;margin:auto;display:flex;flex-direction:column;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
 
 /* الشريط العلوي */
-.top-bar{padding:calc(10px + env(safe-area-inset-top)) 12px 10px}
+.top-bar{order:1;padding:calc(10px + env(safe-area-inset-top)) 12px 10px}
+#pl{order:2;background:transparent}
 #inp{display:flex;gap:8px;align-items:stretch;direction:rtl}
 #inp .go{flex:0 0 auto;min-height:48px;padding:0 16px;border-radius:16px;background:linear-gradient(145deg,#ff3b44,#b30f18);box-shadow:0 4px 20px #e0242b66;color:#fff;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
 .add-btn{flex:0 0 48px;min-height:48px;border-radius:16px;background:var(--sf);border:1px solid #ffffff20;color:#fff;font-size:22px;font-weight:700;display:grid;place-items:center}
@@ -37,8 +38,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 #inst[hidden]{display:none}
 
 /* بطاقة الفيديو + شريط الوقت */
-#pl{background:transparent}
-#vc{margin:2px 12px 14px;background:#0c0c10;border-radius:18px;border:1px solid #ffffff1a;overflow:hidden;box-shadow:0 8px 30px #00000080}
+#vc{margin:2px 12px 12px;background:#0c0c10;border-radius:18px;border:1px solid #ffffff1a;overflow:hidden;box-shadow:0 8px 30px #00000080}
 #st{position:relative;background:#0c0c10;aspect-ratio:4/3;overflow:hidden;direction:ltr;user-select:none;-webkit-user-select:none}
 #vc.multi #st{aspect-ratio:1/1}
 #vc.multi.m3 #st{aspect-ratio:4/3}
@@ -111,7 +111,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 #unmute{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:7;background:var(--ac);color:#fff;padding:7px 15px;border-radius:20px;font-size:13px;font-weight:700;box-shadow:0 4px 18px #000a;direction:rtl;white-space:nowrap}
 #unmute[hidden]{display:none}
 
-/* شريط تعدد الشاشات: تشغيل الكل + الصوت الذكي + مزامنة الكل + طرق العرض */
+/* شريط تعدد الشاشات */
 .mbar{display:flex;flex-direction:column;gap:5px;direction:rtl;padding:8px 10px 4px;border-top:1px solid #ffffff12}
 .mbar[hidden]{display:none}
 .m-top{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
@@ -140,12 +140,12 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 #bot{padding:0 12px 4px;direction:ltr}
 
 /* أزرار القفز */
-.jp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;direction:ltr;margin:0 0 12px}
+.jp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;direction:ltr;margin:0 0 10px}
 .jp button{min-height:46px;border-radius:23px;font-size:13px;font-weight:700;background:var(--sf);border:1px solid #ffffff16;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
 .jp svg{width:15px;height:15px;flex-shrink:0}
 
 /* شريط السرعة */
-.sps{display:flex;align-items:center;gap:10px;direction:rtl;background:var(--sf);border:1px solid #ffffff16;border-radius:18px;padding:6px 14px;min-height:52px;margin:0 0 12px}
+.sps{display:flex;align-items:center;gap:10px;direction:rtl;background:var(--sf);border:1px solid #ffffff16;border-radius:18px;padding:6px 14px;min-height:50px;margin:0 0 10px}
 #spr{-webkit-appearance:none;appearance:none;direction:ltr;flex:1;min-width:80px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--ac) var(--sp,20%),var(--tk) var(--sp,20%));margin:0}
 #spr::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--ac);box-shadow:0 0 8px #e0242baa;cursor:pointer}
 #spr::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--ac);border:0;box-shadow:0 0 8px #e0242baa;cursor:pointer}
@@ -154,21 +154,44 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 #spv{background:var(--sf2);border-radius:12px;height:36px;min-width:52px;padding:0 10px;font-size:13px;font-weight:700;color:var(--tx);direction:ltr;display:grid;place-items:center;flex-shrink:0}
 
 /* أزرار A - إلغاء - B */
-.ab{display:flex;align-items:center;gap:8px;direction:ltr;margin:0}
-.ab button{flex:1;min-height:52px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:26px;background:var(--sf);border:1px solid #ffffff16;font-size:13px;font-variant-numeric:tabular-nums;padding:0 10px}
+.ab{display:flex;align-items:center;gap:8px;direction:ltr;margin:0 0 10px}
+.ab button{flex:1;min-height:50px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:25px;background:var(--sf);border:1px solid #ffffff16;font-size:13px;font-variant-numeric:tabular-nums;padding:0 10px}
 .ab span{direction:rtl}.ab b{width:28px;height:28px;border-radius:50%;background:var(--sf2);display:grid;place-items:center;font-size:13px}
 .ab button.on{border-color:#ffd54a}.ab .on b{background:#ffd54a;color:#000}
-.ab #bc{flex:0 0 54px;width:54px;height:54px;min-height:54px;border-radius:50%;font-size:18px;font-weight:700;color:var(--tx);padding:0}
-.jp button:active,.ab button:active,#fs:active,.rb-mini:active,.m-top button:active,.lays button:active,#unmute:active,#inst:active{transform:scale(.94)}
+.ab #bc{flex:0 0 52px;width:52px;height:52px;min-height:52px;border-radius:50%;font-size:18px;font-weight:700;color:var(--tx);padding:0}
+
+/* شريط الميزات السريعة: حماية | يد وحدة | تصفح سريع */
+.qbar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;direction:rtl;margin:0}
+.qbar button{min-height:38px;padding:0 8px;border-radius:19px;background:var(--sf);border:1px solid #ffffff16;font-size:12px;font-weight:700;color:var(--mu);white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:4px}
+#grd.on{color:#fff;border-color:#e0242b88;background:#1d1214}
+#oh.on,#skim.on{background:var(--ac);border-color:transparent;color:#fff}
+
+.jp button:active,.ab button:active,#fs:active,.rb-mini:active,.m-top button:active,.lays button:active,#unmute:active,#inst:active,.qbar button:active{transform:scale(.94)}
+
+/* وضع اليد الواحدة (يمين أو يسار) */
+body.one-r .w,body.one-l .w{min-height:100dvh;justify-content:flex-end;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+body.one-r .top-bar,body.one-l .top-bar{order:3;padding:8px 10px 0}
+body.one-r #bot,body.one-l #bot{padding:0 10px 2px}
+body.one-r #vc,body.one-l #vc{margin:4px 10px 8px}
+body.one-r .jp button,body.one-l .jp button{min-height:40px;font-size:12px}
+body.one-r .sps,body.one-l .sps{min-height:44px;padding:4px 10px}
+body.one-r .ab button,body.one-l .ab button{min-height:44px;font-size:12px;padding:0 6px}
+body.one-r .ab #bc,body.one-l .ab #bc{flex:0 0 46px;width:46px;height:46px;min-height:46px}
+body.one-r .qbar button,body.one-l .qbar button{min-height:36px;font-size:11px;padding:0 4px}
+body.one-r .top-bar,body.one-r #bot,body.one-r #mbar,body.one-r #r1{width:86%;margin-left:auto;margin-right:0}
+body.one-l .top-bar,body.one-l #bot,body.one-l #mbar,body.one-l #r1{width:86%;margin-right:auto;margin-left:0}
+body.one-r #inp .go,body.one-l #inp .go{min-height:44px;padding:0 12px;font-size:13px}
+body.one-r .add-btn,body.one-l .add-btn{flex:0 0 44px;min-height:44px}
+body.one-r .ur-wrap,body.one-l .ur-wrap{height:44px}
 
 /* ملء الشاشة */
 #pl:fullscreen{padding:0;width:100%;height:100%;background:#000}
 #pl:fullscreen #vc{margin:0;border:0;border-radius:0;height:100%;box-shadow:none}
 #pl:fullscreen #st,#pl:fullscreen #vc.multi #st,#pl:fullscreen #vc.multi.m3 #st,#pl:fullscreen #vc.v916 #st{width:100%;max-height:none;border:0;aspect-ratio:auto;height:100%}
-#pl:fullscreen #bot{position:absolute;left:0;right:0;bottom:0;z-index:8;background:linear-gradient(transparent,#000e);padding:10px 14px 14px;transition:opacity .25s}
+#pl:fullscreen #bot{position:absolute;left:0;right:0;bottom:0;z-index:8;width:100%;margin:0;background:linear-gradient(transparent,#000e);padding:10px 14px 14px;transition:opacity .25s}
 #pl:fullscreen #vc.hide~#bot{opacity:0;pointer-events:none}
-#pl:fullscreen .mbar{border:0;padding:4px 0 6px}
-#pl:fullscreen .r1{padding:2px 0 10px}
+#pl:fullscreen .mbar{width:100%;margin:0;border:0;padding:4px 0 6px}
+#pl:fullscreen .r1{width:100%;margin:0;padding:2px 0 10px}
 </style>
 </head>
 <body>
@@ -223,6 +246,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
   <button type="button" id="spv" aria-label="إعادة السرعة إلى 1x">1x</button>
 </div>
 <div class="ab"><button id="ba"><b>A</b><span id="at">بداية المقطع</span></button><button id="bc" aria-label="مسح المقطع">✕</button><button id="bb"><b>B</b><span id="bt">نهاية المقطع</span></button></div>
+<div class="qbar">
+  <button type="button" id="grd" class="on">🛡 حماية: شغّال</button>
+  <button type="button" id="oh">✋ يد وحدة</button>
+  <button type="button" id="skim">⚡ تصفح</button>
+</div>
 </div>
 </div>
 </div>
@@ -231,19 +259,116 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <script>
 const $=i=>document.getElementById(i),st=$('st'),vc=$('vc'),grid=$('grid'),bar=$('bar');
 const MAX=4;
-const DEFAULT_WORKER=''; // تگدر تلصق رابط الـ Worker هنا مباشرة أو راح يطلبه مرة وحدة ويحفظه
+const DEFAULT_WORKER='https://homy.alrheem2003.workers.dev';
+const store={get(k,d){try{const x=JSON.parse(localStorage.getItem(k));return x==null?d:x}catch(e){return d}},set(k,x){try{localStorage.setItem(k,JSON.stringify(x))}catch(e){}}};
 let slots=[],act=0,mode=0,soloAudio=true,syncAll=false,drag=0,ctlT,hudT,tapT,lastTap=0,lastSide='',deferredPrompt=null;
+let guardOn=!!store.get('grd',1),ohMode=+store.get('oh',0)||0,lastAudioIds=new Set();
+let skimOn=0,skimT=0,skimSlot=null,skimStep=30,skimPlayAt=0;
+
 const ZI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20M11 8v6M8 11h6"/></svg>';
 const sv=b=>'<svg viewBox="0 0 40 40" aria-hidden="true">'+b+'</svg>';
 const I={play:sv('<path d="M14 9v22l18-11z" fill="currentColor"/>'),pause:sv('<path d="M12 9h6v22h-6zM22 9h6v22h-6z" fill="currentColor"/>')};
 const PH='<svg viewBox="0 0 48 36" fill="currentColor" aria-hidden="true"><rect x="4" y="14" width="3" height="8" rx="1.5"/><rect x="11" y="9" width="3" height="18" rx="1.5"/><rect x="18" y="4" width="3" height="28" rx="1.5"/><rect x="25" y="10" width="3" height="16" rx="1.5"/><rect x="32" y="6" width="3" height="24" rx="1.5"/><rect x="39" y="13" width="3" height="10" rx="1.5"/></svg>';
-const store={get(k,d){try{const x=JSON.parse(localStorage.getItem(k));return x==null?d:x}catch(e){return d}},set(k,x){try{localStorage.setItem(k,JSON.stringify(x))}catch(e){}}};
 const fmt=s=>{if(!isFinite(s))return'0:00';s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),c=s%60;return(h?h+':':'')+String(m).padStart(2,'0')+':'+String(c).padStart(2,'0')};
 const nm=u=>{try{return decodeURIComponent(new URL(u).pathname.split('/').pop())||new URL(u).hostname}catch(e){return u}};
 const pk=u=>'p:'+u.split('?')[0],isBlob=u=>u.startsWith('blob:');
 const msg=t=>$('msg').textContent=t||'';
 const cur=()=>slots[act];
 function hud(t){const h=$('hud');h.textContent=t;h.classList.add('on');clearTimeout(hudT);hudT=setTimeout(()=>h.classList.remove('on'),900)}
+
+/* 1) الحماية: إيقاف وكتم تلقائي عند الخروج من التطبيق أو فصل السماعة */
+async function refreshAudioDevices(){
+  try{
+    if(!navigator.mediaDevices||!navigator.mediaDevices.enumerateDevices)return null;
+    const list=await navigator.mediaDevices.enumerateDevices();
+    return new Set(list.filter(d=>d.kind==='audiooutput').map(d=>d.deviceId||d.label||'out'));
+  }catch(e){return null}
+}
+function guardStop(reason){
+  if(!guardOn)return;
+  stopSkim(true);
+  let did=false;
+  slots.forEach(s=>{
+    if(s.u&&!s.v.paused){s.v.pause();did=true}
+    if(s.u&&!s.v.muted){s.v.muted=true;s.autoMuted=true;did=true}
+  });
+  syncUI();
+  if(did&&reason)hud(reason);
+}
+function applyGuard(){
+  const b=$('grd');
+  b.classList.toggle('on',guardOn);
+  b.textContent=guardOn?'🛡 حماية: شغّال':'🛡 حماية: طافي';
+}
+$('grd').onclick=()=>{
+  guardOn=!guardOn;
+  store.set('grd',guardOn?1:0);
+  applyGuard();
+  hud(guardOn?'🛡 الإيقاف والكتم التلقائي مفعّل':'تم إيقاف الحماية التلقائية');
+};
+addEventListener('pagehide',()=>guardStop());
+if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener){
+  refreshAudioDevices().then(set=>{if(set)lastAudioIds=set});
+  navigator.mediaDevices.addEventListener('devicechange',async()=>{
+    const now=await refreshAudioDevices();
+    if(!now){if(guardOn)guardStop('🎧 تغيّر الصوت — إيقاف وكتم');return}
+    let removed=false;
+    for(const id of lastAudioIds){if(!now.has(id)){removed=true;break}}
+    if(now.size<lastAudioIds.size||removed){
+      guardStop('🎧 تم فصل السماعة — إيقاف وكتم');
+    }
+    lastAudioIds=now;
+  });
+}
+
+/* 2) وضع اليد الواحدة (يمين / يسار) */
+function applyOneHand(){
+  document.body.classList.toggle('one-r',ohMode===1);
+  document.body.classList.toggle('one-l',ohMode===2);
+  const b=$('oh');
+  b.classList.toggle('on',ohMode>0);
+  b.textContent=ohMode===1?'✋ يمين':ohMode===2?'🤚 يسار':'✋ يد وحدة';
+  requestAnimationFrame(syncAllViews);
+}
+$('oh').onclick=()=>{
+  ohMode=(ohMode+1)%3;
+  store.set('oh',ohMode);
+  applyOneHand();
+  hud(ohMode===1?'✋ وضع اليد اليمنى':ohMode===2?'🤚 وضع اليد اليسرى':'تم إلغاء وضع اليد الواحدة');
+};
+
+/* 3) التصفح السريع التلقائي */
+function getSkimStep(d){return d<120?10:d<600?20:d<1800?30:60}
+function stopSkim(silent){
+  if(!skimOn)return;
+  skimOn=0;clearInterval(skimT);skimT=0;skimSlot=null;skimPlayAt=0;
+  $('skim').classList.remove('on');
+  $('skim').textContent='⚡ تصفح';
+  if(!silent)hud('⏹ توقف التصفح السريع');
+}
+$('skim').onclick=()=>{
+  if(skimOn){stopSkim();return}
+  const s=cur();if(!s||!s.u)return hud('شغّل فيديو أول');
+  if(!isFinite(s.v.duration)||s.v.duration<15)return hud('الفيديو قصير للتصفح السريع');
+  skimOn=1;skimSlot=s;skimStep=getSkimStep(s.v.duration);skimPlayAt=0;
+  $('skim').classList.add('on');
+  $('skim').textContent='⚡ '+skimStep+'ث';
+  if(s.v.paused)playSlot(s);
+  hud('⚡ تصفح سريع (كل '+skimStep+' ث)');
+  skimT=setInterval(()=>{
+    if(!skimOn||cur()!==skimSlot||!skimSlot.u){stopSkim(true);return}
+    const v=skimSlot.v,d=v.duration||0;
+    if(v.paused){stopSkim(true);return}
+    if(v.seeking||v.readyState<3){skimPlayAt=0;return}
+    if(!skimPlayAt){skimPlayAt=Date.now();return}
+    if(Date.now()-skimPlayAt>=2500){
+      const next=v.currentTime+skimStep;
+      if(next>=d-2){v.currentTime=Math.max(0,d-2);stopSkim(true);hud('⚡ انتهى التصفح السريع');return}
+      v.currentTime=next;skimPlayAt=0;
+      hud('⚡ '+fmt(next));
+    }
+  },250);
+};
 
 /* تسجيل PWA والتثبيت */
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){
@@ -422,6 +547,7 @@ function updateLayout(){
 }
 function sel(idx,fromUser=false){
   if(idx<0||idx>=slots.length)return;
+  if(skimSlot&&slots[idx]!==skimSlot)stopSkim(true);
   act=idx;
   if(fromUser&&soloAudio&&slots.length>1)applySolo();
   updateLayout();
@@ -454,8 +580,8 @@ function makeSlot(){
   s.pp.onclick=e=>{
     e.stopPropagation();
     sel(slots.indexOf(s),true);
-    if(s.autoMuted&&s.v.muted){s.v.muted=false;s.autoMuted=false;syncUI();hud('🔊 تم تشغيل الصوت');return}
-    if(s.u)s.v.paused?playSlot(s):s.v.pause();
+    if(s.autoMuted&&s.v.muted){s.v.muted=false;s.autoMuted=false;syncUI();hud('🔊 تم تشغيل الصوت');if(s.u&&s.v.paused)playSlot(s);return}
+    if(s.u){if(s.v.paused)playSlot(s);else{stopSkim(true);s.v.pause()}}
   };
   s.mu.onclick=e=>{
     e.stopPropagation();
@@ -467,7 +593,8 @@ function makeSlot(){
   s.cl.onclick=e=>{e.stopPropagation();removeSlot(slots.indexOf(s))};
 
   const v=s.v;
-  v.onplay=v.onpause=()=>{s.pp.innerHTML=v.paused?I.play:I.pause;$('allpp').textContent=allPlaying()?'⏸ الكل':'▶ تشغيل الكل';showCtl()};
+  v.onplay=()=>{s.pp.innerHTML=I.pause;$('allpp').textContent=allPlaying()?'⏸ الكل':'▶ تشغيل الكل';showCtl();refreshAudioDevices().then(set=>{if(set&&set.size)lastAudioIds=set})};
+  v.onpause=()=>{s.pp.innerHTML=I.play;$('allpp').textContent=allPlaying()?'⏸ الكل':'▶ تشغيل الكل';if(s===skimSlot)stopSkim(true);showCtl()};
   v.onwaiting=()=>{clearTimeout(s.spT);s.spT=setTimeout(()=>s.spn.classList.add('on'),500)};
   v.onplaying=v.oncanplay=v.onseeked=()=>{clearTimeout(s.spT);s.spn.classList.remove('on')};
   v.onerror=()=>{if(s.u){s.spn.classList.remove('on');fail()}};
@@ -494,6 +621,7 @@ function makeSlot(){
 function removeSlot(idx){
   if(slots.length<=1||idx<0||idx>=slots.length)return;
   const s=slots[idx];
+  if(s===skimSlot)stopSkim(true);
   if(s.hls){s.hls.destroy();s.hls=null}
   s.v.pause();s.v.removeAttribute('src');s.v.load();
   s.el.remove();
@@ -505,6 +633,7 @@ function removeSlot(idx){
 }
 
 function loadSlot(s,u,muteIt=false,customName=''){
+  if(s===skimSlot)stopSkim(true);
   if(s.hls){s.hls.destroy();s.hls=null}
   s.u=u;s.n=customName||nm(u);s.A=s.B=null;s.zoom=1;s.panX=0;s.panY=0;s.autoMuted=false;
   s.v.muted=!!muteIt;
@@ -575,6 +704,7 @@ $('add').onclick=async()=>{
 
 $('allpp').onclick=()=>{
   if(allPlaying()){
+    stopSkim(true);
     slots.forEach(s=>{if(s.u)s.v.pause()});
   }else{
     playAll();
@@ -593,6 +723,7 @@ $('allpp').onclick=()=>{
 /* التحكم بالشاشة النشطة أو الكل (عند تفعيل ربط الكل) */
 function skip(d,s=cur()){
   if(!s||!s.u)return;
+  stopSkim(true);
   const targets=(syncAll&&slots.length>1)?slots.filter(x=>x.u):[s];
   targets.forEach(x=>{x.v.currentTime=Math.max(0,Math.min(x.v.duration||0,x.v.currentTime+d))});
   hud((d>0?'⏩ +':'⏪ −')+(Math.abs(d)<60?Math.abs(d)+' ث':Math.abs(d)/60+' د')+(syncAll&&slots.length>1?' (الكل)':''));
@@ -622,8 +753,8 @@ function setSpeed(sp){
 $('spr').oninput=e=>setSpeed(e.target.value);
 $('spv').onclick=()=>setSpeed(1);
 
-$('ba').onclick=()=>{const s=cur();if(!s.u)return;s.A=s.v.currentTime;if(s.B!=null&&s.B<=s.A)s.B=null;upAB(s);hud('A '+fmt(s.A))};
-$('bb').onclick=()=>{const s=cur();if(!s.u)return;if(s.A==null)return hud('حدد A أول');if(s.v.currentTime<=s.A)return hud('B بعد A');s.B=s.v.currentTime;upAB(s);s.v.currentTime=s.A;playSlot(s);hud('B '+fmt(s.B));toMemory(s)};
+$('ba').onclick=()=>{const s=cur();if(!s.u)return;stopSkim(true);s.A=s.v.currentTime;if(s.B!=null&&s.B<=s.A)s.B=null;upAB(s);hud('A '+fmt(s.A))};
+$('bb').onclick=()=>{const s=cur();if(!s.u)return;stopSkim(true);if(s.A==null)return hud('حدد A أول');if(s.v.currentTime<=s.A)return hud('B بعد A');s.B=s.v.currentTime;upAB(s);s.v.currentTime=s.A;playSlot(s);hud('B '+fmt(s.B));toMemory(s)};
 $('bc').onclick=()=>{const s=cur();s.A=s.B=null;upAB(s)};
 
 /* شريط التقدم */
@@ -635,7 +766,7 @@ function seekTo(e){
   else s.v.currentTime=t;
   return t;
 }
-bar.onpointerdown=e=>{if(!cur()||!cur().u)return;drag=1;bar.setPointerCapture(e.pointerId);seekTo(e);showCtl()};
+bar.onpointerdown=e=>{if(!cur()||!cur().u)return;stopSkim(true);drag=1;bar.setPointerCapture(e.pointerId);seekTo(e);showCtl()};
 bar.onpointermove=e=>{if(drag){const t=seekTo(e);if(t!=null)hud(fmt(t))}};
 bar.onpointerup=bar.onpointercancel=()=>drag=0;
 
@@ -689,9 +820,9 @@ function bindGestures(s){
     if(!G)return;
     const k=G;G=null;
     if(hold){hold=0;s.v.playbackRate=prevRate;return}
-    if(k.m==='h'&&s.u){s.v.currentTime=k.to;return}
+    if(k.m==='h'&&s.u){stopSkim(true);s.v.currentTime=k.to;return}
     if(k.m)return;
-    if(s.autoMuted&&s.v.muted){s.v.muted=false;s.autoMuted=false;syncUI();hud('🔊 تم تشغيل الصوت');showCtl();return}
+    if(s.autoMuted&&s.v.muted){s.v.muted=false;s.autoMuted=false;syncUI();hud('🔊 تم تشغيل الصوت');if(s.u&&s.v.paused)playSlot(s);showCtl();return}
     const idx=slots.indexOf(s);
     if(idx!==act){sel(idx,true);showCtl();hud((soloAudio?'🎧 ':'')+'شاشة '+(idx+1));return}
     const n=Date.now();
@@ -716,14 +847,14 @@ addEventListener('resize',syncAllViews);
 try{const ms=navigator.mediaSession;ms.setActionHandler('play',()=>playSlot(cur()));ms.setActionHandler('pause',()=>cur().v.pause());
 ms.setActionHandler('seekbackward',()=>skip(-10));ms.setActionHandler('seekforward',()=>skip(10))}catch(e){}
 addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA')return;const k=e.key,s=cur();if(!s)return;
-  if(k===' '){e.preventDefault();if(s.u)s.v.paused?playSlot(s):s.v.pause()}
+  if(k===' '){e.preventDefault();if(s.u)s.v.paused?playSlot(s):(stopSkim(true),s.v.pause())}
   else if(k==='ArrowRight')skip(5);else if(k==='ArrowLeft')skip(-5);
   else if(k==='ArrowUp'){s.v.volume=Math.min(1,s.v.volume+.1);hud('🔊 '+Math.round(s.v.volume*100)+'%')}
   else if(k==='ArrowDown'){s.v.volume=Math.max(0,s.v.volume-.1);hud('🔊 '+Math.round(s.v.volume*100)+'%')}
   else if(k==='f')fs();else if(k==='m'){s.v.muted=!s.v.muted;s.autoMuted=false;hud(s.v.muted?'🔇':'🔊')}
   else if(k===']')setSpeed(Math.min(4,s.rate+.25));else if(k==='[')setSpeed(Math.max(.25,s.rate-.25));showCtl()});
 
-/* الحافظة والروابط + استقبال المشاركة (PWA Share Target) */
+/* الحافظة والروابط + حماية الخروج من التطبيق */
 const vidU=t=>/^https?:\/\/\S+$/i.test(t)&&/\.(mp4|webm|m3u8|mkv|mov|m4v)(\?|$)/i.test(t);
 let cb=0;
 async function fromClip(){if(cb)return;cb=1;
@@ -732,7 +863,10 @@ async function fromClip(){if(cb)return;cb=1;
     if(!cur().u)loadSlot(cur(),t,slots.some(x=>x.u&&!x.v.paused&&!x.v.muted));
   }catch(e){}finally{cb=0}}
 addEventListener('focus',fromClip);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)fromClip()});
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)guardStop('🛡 تم الإيقاف والكتم');
+  else fromClip();
+});
 
 /* تحميل الفيديو للذاكرة حتى يصير التكرار بدون تقطيع */
 async function toMemory(s){if(!s||!s.u||isBlob(s.u)||/\.m3u8(\?|$)/i.test(s.u)||s.v.src.startsWith('blob:')||s.loading)return;s.loading=1;
@@ -743,6 +877,8 @@ async function toMemory(s){if(!s||!s.u||isBlob(s.u)||/\.m3u8(\?|$)/i.test(s.u)||
 
 /* تهيئة الشاشة الأولى + قراءة الرابط من #u= أو من Share Target */
 makeSlot();
+applyGuard();
+applyOneHand();
 updateLayout();
 const sp=new URLSearchParams(location.search);
 const shared=sp.get('url')||(sp.get('text')||'').match(/https?:\/\/[^\s"'<>]+/i)?.[0]||sp.get('u');
