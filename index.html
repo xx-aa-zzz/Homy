@@ -9,1436 +9,6015 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Homy">
-<link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/svg+xml" href="./icon.svg">
-<link rel="apple-touch-icon" href="./icon.svg">
-<title>Homy - مشغّل الفيديو</title>
+<title>Homy Studio</title>
+
 <style>
-:root{--bg:#09090b;--sf:#151519;--sf2:#24242a;--ac:#e0242b;--tx:#f4f4f5;--mu:#9d9ba3;--tk:#2e2e35}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,"Segoe UI",Tahoma,sans-serif;overflow-x:clip}
-button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
-button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.w{max-width:600px;margin:auto;display:flex;flex-direction:column;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+:root{
+ --bg:#09090b;
+ --sf:#151519;
+ --sf2:#24242a;
+ --ac:#e0242b;
+ --tx:#f4f4f5;
+ --mu:#9d9ba3;
+ --tk:#2e2e35;
+ --line:#ffffff18;
+ --split:50%;
+ --ambPower:.78;
+ --ambBlur:34px;
+}
 
-/* الشريط العلوي */
-.top-bar{order:1;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;position:relative;z-index:2}
-#pl{order:2;background:transparent}
-#inp{display:flex;gap:8px;align-items:stretch;direction:rtl}
-#inp .go{flex:0 0 auto;min-height:48px;padding:0 16px;border-radius:16px;background:linear-gradient(145deg,#ff3b44,#b30f18);box-shadow:0 4px 20px #e0242b66;color:#fff;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
-.add-btn{flex:0 0 48px;min-height:48px;border-radius:16px;background:var(--sf);border:1px solid #ffffff20;color:#fff;font-size:22px;font-weight:700;display:grid;place-items:center}
-.add-btn:disabled,#inp .go:disabled{opacity:.45;cursor:not-allowed}
-#inp .go:active,.add-btn:active{transform:scale(.95)}
-.ur-wrap{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:var(--sf);border:1px solid #ffffff16;border-radius:16px;padding:0 12px;height:48px}
-#ur{flex:1;min-width:0;height:46px;padding:10px 0;line-height:26px;border:0;background:none;color:var(--tx);direction:ltr;font:16px/26px system-ui;resize:none;outline:none}
-#ur::placeholder{color:var(--mu);font-size:14px;text-align:right;direction:rtl}
-.ur-wrap svg{width:20px;height:20px;color:#8e8d95;flex-shrink:0;pointer-events:none}
-#msg{color:#ff9a9e;font-size:13px;padding-top:6px}#msg:empty{display:none}
-#inst{margin-top:8px;width:100%;min-height:38px;border-radius:12px;background:var(--sf);border:1px solid #e0242b88;color:#fff;font-size:13px;font-weight:700}
-#inst[hidden]{display:none}
+*{
+ box-sizing:border-box;
+ -webkit-tap-highlight-color:transparent;
+}
 
-/* الإضاءة المحيطية السينمائية + بطاقة الفيديو */
-#vc-wrap{position:relative;margin:2px 12px 12px}
-#amb{position:absolute;inset:-14px;border-radius:30px;overflow:hidden;opacity:0;pointer-events:none;z-index:0;transition:opacity .5s ease;background:radial-gradient(circle at 28% 35%,#e0242b66,transparent 65%),radial-gradient(circle at 72% 65%,#7c3aed55,transparent 65%);filter:blur(34px) saturate(2.1) brightness(1.15)}
-body.amb #amb{opacity:.82}
-#ambV{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .4s ease}
-#ambV.ready{opacity:1}
+html,body{
+ margin:0;
+ background:var(--bg);
+ color:var(--tx);
+ font:16px/1.5 system-ui,"Segoe UI",Tahoma,sans-serif;
+ overflow-x:clip;
+}
 
-#vc{position:relative;z-index:1;margin:0;background:#0c0c10;border-radius:18px;border:1px solid #ffffff1a;overflow:hidden;box-shadow:0 8px 30px #00000080;transition:transform .12s ease-out,box-shadow .18s ease-out}
-#vc.pulse{box-shadow:0 0 30px #e0242baa,0 8px 30px #00000080;transform:scale(1.018)}
-#st{position:relative;background:#0c0c10;aspect-ratio:4/3;overflow:hidden;direction:ltr;user-select:none;-webkit-user-select:none}
-#vc.multi #st{aspect-ratio:1/1}
-#vc.multi.m3 #st{aspect-ratio:4/3}
-#vc.v916 #st{width:min(100%,calc(58vh * 9 / 16));aspect-ratio:9/16;margin:auto;border-inline:1px solid #ffffff16}
+button,input,textarea,select{
+ font:inherit;
+ color:inherit;
+}
 
-/* شبكة تعدد الفيديوهات وطرق العرض */
-#grid{position:absolute;inset:0;display:grid;gap:2px;background:#000}
-#grid[data-n="1"]{grid-template-columns:1fr;grid-template-rows:1fr;gap:0}
+button{
+ border:0;
+ background:none;
+ cursor:pointer;
+ touch-action:manipulation;
+ user-select:none;
+ -webkit-user-select:none;
+}
 
-#grid[data-m="0"][data-n="2"]{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
-#grid[data-m="0"][data-n="3"]{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
-#grid[data-m="0"][data-n="3"] .cell:first-child{grid-column:1/-1}
-#grid[data-m="0"][data-n="4"]{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+button:disabled{
+ opacity:.4;
+ cursor:not-allowed;
+}
 
-#grid[data-m="1"] .cell.on{order:-1;grid-column:1/-1}
-#grid[data-m="1"][data-n="2"]{grid-template-columns:1fr;grid-template-rows:2.2fr 1fr}
-#grid[data-m="1"][data-n="3"]{grid-template-columns:1fr 1fr;grid-template-rows:2.2fr 1fr}
-#grid[data-m="1"][data-n="4"]{grid-template-columns:1fr 1fr 1fr;grid-template-rows:2.2fr 1fr}
+button:active{
+ transform:scale(.96);
+}
 
-#grid[data-m="2"][data-n="2"]{grid-template-columns:1fr 1fr;grid-template-rows:1fr}
-#grid[data-m="2"][data-n="3"]{grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr}
-#grid[data-m="2"][data-n="4"]{grid-template-columns:repeat(4,1fr);grid-template-rows:1fr}
+button:focus-visible,input:focus-visible{
+ outline:2px solid white;
+ outline-offset:3px;
+}
 
-#grid[data-m="3"]{display:block}
-#grid[data-m="3"] .cell.on{position:absolute;inset:0;width:100%;height:100%;z-index:1}
-#grid[data-m="3"] .cell:not(.on){position:absolute;bottom:8px;right:calc(8px + var(--fi,0) * 31%);width:29%;aspect-ratio:16/9;z-index:4;border-radius:10px;border:1.5px solid #ffffff45;box-shadow:0 4px 16px #000d}
-#grid[data-m="3"] .cell:not(.on) .c-pp{width:30px;height:30px}
-#grid[data-m="3"] .cell:not(.on) .c-pp svg{width:14px;height:14px}
-#grid[data-m="3"] .cell:not(.on) .c-bar{top:3px;left:3px;right:3px}
-#grid[data-m="3"] .cell:not(.on) .c-num,#grid[data-m="3"] .cell:not(.on) .c-mu,#grid[data-m="3"] .cell:not(.on) .c-cl{height:20px;min-width:20px;padding:0 4px;font-size:10px;border-radius:6px}
+[hidden]{
+ display:none!important;
+}
 
-.cell{position:relative;background:#0c0c10;overflow:hidden;min-width:0;min-height:0}
-#grid:not([data-n="1"]) .cell.on{box-shadow:inset 0 0 0 2px var(--ac)}
-.cell video{width:100%;height:100%;display:block;object-fit:contain;transform-origin:center center;will-change:transform}
-.c-gs{position:absolute;inset:0;touch-action:none;z-index:1}
-.c-ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--mu);direction:rtl;text-align:center;padding:10px;pointer-events:none;background:#0c0c10;font-size:13px;z-index:0}
-.c-ph svg{width:42px;height:34px;opacity:.45}
-#grid:not([data-n="1"]) .c-ph svg{width:24px;height:20px}
-#grid:not([data-n="1"]) .c-ph span{font-size:10px}
-.c-ph[hidden]{display:none}
+.w{
+ max-width:600px;
+ margin:auto;
+ padding-bottom:calc(18px + env(safe-area-inset-bottom));
+ display:flex;
+ flex-direction:column;
+}
 
-.t-dot{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border:2px solid #ff3b44;border-radius:50%;box-shadow:0 0 12px #e0242bcc,inset 0 0 6px #ff3b4455;pointer-events:none;z-index:2;opacity:.85}
-.t-dot:after{content:"";position:absolute;top:50%;left:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff}
-.t-dot[hidden]{display:none}
+.top-bar{
+ order:1;
+ padding:calc(10px + env(safe-area-inset-top)) 12px 10px;
+ position:relative;
+ z-index:5;
+}
 
-.c-pp{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:56px;height:56px;border-radius:50%;background:#000a;border:1.5px solid #ffffff38;color:#fff;display:grid;place-items:center;z-index:3;transition:opacity .25s;box-shadow:0 4px 20px #0008}
-#grid:not([data-n="1"]) .c-pp{width:38px;height:38px}
-.c-pp svg{width:26px;height:26px}
-#grid:not([data-n="1"]) .c-pp svg{width:18px;height:18px}
-.c-pp[hidden],.hide .c-pp{opacity:0;pointer-events:none}
+#pl{
+ order:2;
+ position:relative;
+}
 
-.c-spn{position:absolute;top:50%;left:50%;width:34px;height:34px;margin:-17px;border:3px solid #fff3;border-top-color:var(--ac);border-radius:50%;animation:s 1s linear infinite;display:none;z-index:2;pointer-events:none}
-.c-spn.on{display:block}@keyframes s{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.c-spn{animation-duration:3s}}
+#inp{
+ display:flex;
+ gap:8px;
+ align-items:stretch;
+}
 
-.c-bar{position:absolute;top:6px;left:6px;right:6px;display:flex;align-items:center;justify-content:space-between;gap:4px;z-index:4;pointer-events:none;transition:opacity .25s}
-#grid[data-n="1"] .c-bar{display:none}
-.hide .c-bar{opacity:0}
-.c-num,.c-mu,.c-cl{pointer-events:auto;height:24px;min-width:24px;padding:0 6px;border-radius:8px;background:#000b;border:1px solid #ffffff24;font-size:11px;font-weight:700;color:#fff;display:inline-grid;place-items:center}
-.cell.on .c-num{background:var(--ac);border-color:transparent}
-.c-acts{display:flex;gap:4px}
+#go{
+ min-height:48px;
+ padding:0 17px;
+ border-radius:16px;
+ background:linear-gradient(145deg,#ff3b44,#b30f18);
+ box-shadow:0 4px 20px #e0242b55;
+ color:white;
+ font-size:15px;
+ font-weight:700;
+ white-space:nowrap;
+}
 
-.ov{position:absolute;left:0;right:0;z-index:5;transition:opacity .25s;padding:8px 12px;pointer-events:none}
-#top{top:0;display:flex;align-items:center;gap:8px;background:linear-gradient(#000b,transparent);padding-bottom:18px}
-#vc.multi #top{display:none}
-#tt{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;opacity:.85;direction:ltr}
-.hide .ov{opacity:0;pointer-events:none}
-#hud{position:absolute;top:14%;left:50%;transform:translateX(-50%);background:#000c;padding:6px 16px;border-radius:20px;z-index:6;opacity:0;transition:opacity .2s;pointer-events:none;font-size:14px;white-space:nowrap;direction:rtl}
-#hud.on{opacity:1}
-#unmute{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:7;background:var(--ac);color:#fff;padding:7px 15px;border-radius:20px;font-size:13px;font-weight:700;box-shadow:0 4px 18px #000a;direction:rtl;white-space:nowrap}
-#unmute[hidden]{display:none}
+#add{
+ flex:0 0 48px;
+ min-height:48px;
+ border-radius:16px;
+ background:var(--sf);
+ border:1px solid #ffffff20;
+ font-size:24px;
+ font-weight:700;
+}
+
+.ur-wrap{
+ flex:1;
+ min-width:0;
+ display:flex;
+ align-items:center;
+ gap:6px;
+ background:var(--sf);
+ border:1px solid var(--line);
+ border-radius:16px;
+ padding:0 12px;
+ height:48px;
+}
+
+#ur{
+ direction:ltr;
+ width:100%;
+ min-width:0;
+ height:46px;
+ padding:10px 0;
+ line-height:26px;
+ border:0;
+ background:none;
+ resize:none;
+ outline:none;
+ font-size:16px;
+}
+
+#ur::placeholder{
+ direction:rtl;
+ text-align:right;
+ font-size:13px;
+ color:var(--mu);
+}
+
+.wave{
+ color:#95959f;
+ font-size:19px;
+}
+
+#msg{
+ font-size:12px;
+ color:#ff9a9e;
+ padding-top:5px;
+}
+
+#msg:empty{
+ display:none;
+}
+
+/* الفيديو والإضاءة */
+
+#vc-wrap{
+ position:relative;
+ margin:2px 12px 12px;
+}
+
+#amb{
+ position:absolute;
+ inset:-14px;
+ border-radius:30px;
+ pointer-events:none;
+ overflow:hidden;
+ opacity:0;
+ filter:blur(var(--ambBlur)) saturate(1.85) brightness(1.15);
+ transition:opacity .4s;
+ background:#e0242b;
+}
+
+body.amb #amb{
+ opacity:var(--ambPower);
+}
+
+#ambCanvas{
+ display:block;
+ width:100%;
+ height:100%;
+ object-fit:cover;
+}
+
+#vc{
+ position:relative;
+ z-index:1;
+ overflow:hidden;
+ background:#0c0c10;
+ border-radius:18px;
+ border:1px solid #ffffff1a;
+ box-shadow:0 8px 30px #0008;
+ transition:box-shadow .18s,transform .18s;
+}
+
+#vc.pulse{
+ box-shadow:0 0 30px #e0242baa,0 8px 30px #0008;
+ transform:scale(1.015);
+}
+
+#st{
+ position:relative;
+ background:#000;
+ aspect-ratio:4/3;
+ overflow:hidden;
+ direction:ltr;
+ user-select:none;
+ -webkit-user-select:none;
+}
+
+#vc.multi #st{
+ aspect-ratio:1/1;
+}
+
+#vc.v916 #st{
+ width:min(100%,calc(58vh * 9 / 16));
+ aspect-ratio:9/16;
+ margin:auto;
+}
+
+#grid{
+ position:absolute;
+ inset:0;
+ display:grid;
+ gap:2px;
+ background:#000;
+}
+
+#grid[data-n="1"]{
+ grid-template-columns:1fr;
+ grid-template-rows:1fr;
+}
+
+#grid[data-m="0"][data-n="2"]{
+ grid-template-columns:1fr;
+ grid-template-rows:var(--split) 1fr;
+}
+
+#grid[data-m="0"][data-n="3"],
+#grid[data-m="0"][data-n="4"]{
+ grid-template-columns:1fr 1fr;
+ grid-template-rows:var(--split) 1fr;
+}
+
+#grid[data-m="0"][data-n="3"] .cell:first-child{
+ grid-column:1/-1;
+}
+
+#grid[data-m="1"] .cell.on{
+ order:-1;
+ grid-column:1/-1;
+}
+
+#grid[data-m="1"][data-n="2"]{
+ grid-template-columns:1fr;
+ grid-template-rows:var(--split) 1fr;
+}
+
+#grid[data-m="1"][data-n="3"]{
+ grid-template-columns:1fr 1fr;
+ grid-template-rows:var(--split) 1fr;
+}
+
+#grid[data-m="1"][data-n="4"]{
+ grid-template-columns:repeat(3,1fr);
+ grid-template-rows:var(--split) 1fr;
+}
+
+#grid[data-m="2"][data-n="2"]{
+ grid-template-columns:var(--split) 1fr;
+ grid-template-rows:1fr;
+}
+
+#grid[data-m="2"][data-n="3"]{
+ grid-template-columns:repeat(3,1fr);
+ grid-template-rows:1fr;
+}
+
+#grid[data-m="2"][data-n="4"]{
+ grid-template-columns:repeat(4,1fr);
+ grid-template-rows:1fr;
+}
+
+#grid[data-m="3"]{
+ display:block;
+}
+
+#grid[data-m="3"] .cell.on{
+ position:absolute;
+ inset:0;
+}
+
+#grid[data-m="3"] .cell:not(.on){
+ position:absolute;
+ bottom:10px;
+ right:calc(8px + var(--fi,0) * 31%);
+ width:29%;
+ aspect-ratio:16/9;
+ z-index:4;
+ border-radius:10px;
+ border:1px solid #ffffff55;
+ box-shadow:0 4px 15px #000c;
+}
+
+.cell{
+ position:relative;
+ overflow:hidden;
+ min-width:0;
+ min-height:0;
+ background:#0c0c10;
+ transition:opacity .35s;
+}
+
+.cell.on{
+ opacity:1!important;
+}
+
+#grid:not([data-n="1"]) .cell.on:after{
+ content:"";
+ position:absolute;
+ inset:0;
+ border:2px solid #e0242bcc;
+ pointer-events:none;
+ z-index:2;
+}
+
+#grid.cinema .cell:not(.on){
+ opacity:.52;
+}
+
+.cell video,
+.cell .cropCanvas{
+ display:block;
+ width:100%;
+ height:100%;
+ object-fit:contain;
+ transform-origin:center;
+ will-change:transform;
+}
+
+.cell.smooth video,
+.cell.smooth .cropCanvas{
+ transition:transform .7s cubic-bezier(.2,.8,.2,1);
+}
+
+.c-ph{
+ position:absolute;
+ inset:0;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ text-align:center;
+ gap:8px;
+ color:var(--mu);
+ direction:rtl;
+ font-size:13px;
+ pointer-events:none;
+ background:#0c0c10;
+ padding:10px;
+}
+
+.c-ph b{
+ font-size:32px;
+ letter-spacing:3px;
+ opacity:.5;
+}
+
+.c-gs{
+ position:absolute;
+ inset:0;
+ z-index:3;
+ touch-action:none;
+}
+
+.c-pp{
+ position:absolute;
+ top:50%;
+ left:50%;
+ transform:translate(-50%,-50%);
+ width:56px;
+ height:56px;
+ background:#000a;
+ border:1px solid #ffffff45;
+ border-radius:50%;
+ display:grid;
+ place-items:center;
+ font-size:24px;
+ z-index:5;
+ color:white;
+ transition:opacity .25s;
+}
+
+.c-pp:active{
+ transform:translate(-50%,-50%) scale(.95);
+}
+
+#grid:not([data-n="1"]) .c-pp{
+ width:38px;
+ height:38px;
+ font-size:17px;
+}
+
+.c-bar{
+ position:absolute;
+ top:6px;
+ left:6px;
+ right:6px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ z-index:6;
+ pointer-events:none;
+ transition:opacity .25s;
+}
+
+.c-bar button{
+ pointer-events:auto;
+ background:#000b;
+ border:1px solid #ffffff25;
+ border-radius:8px;
+ min-width:25px;
+ height:26px;
+ padding:0 6px;
+ font-size:12px;
+ color:white;
+}
+
+.c-bar .acts{
+ display:flex;
+ gap:4px;
+}
+
+.cell.on .c-num{
+ background:var(--ac);
+ border-color:transparent;
+}
+
+#grid[data-n="1"] .c-num,
+#grid[data-n="1"] .c-cl{
+ display:none;
+}
+
+#grid[data-m="3"] .cell:not(.on) .c-bar{
+ top:3px;
+ left:3px;
+ right:3px;
+}
+
+#grid[data-m="3"] .cell:not(.on) .c-bar button{
+ min-width:20px;
+ height:21px;
+ padding:0 3px;
+ font-size:10px;
+}
+
+.c-spin{
+ position:absolute;
+ width:32px;
+ height:32px;
+ top:50%;
+ left:50%;
+ margin:-16px;
+ border:3px solid #ffffff30;
+ border-top-color:var(--ac);
+ border-radius:50%;
+ z-index:4;
+ pointer-events:none;
+ animation:spin .9s linear infinite;
+}
+
+@keyframes spin{
+ to{transform:rotate(360deg)}
+}
+
+.hide .c-pp,
+.hide .c-bar{
+ opacity:0;
+ pointer-events:none;
+}
+
+.hide .c-bar button{
+ pointer-events:none;
+}
+
+#hud{
+ position:absolute;
+ top:16%;
+ left:50%;
+ transform:translateX(-50%);
+ padding:7px 16px;
+ background:#000d;
+ border:1px solid #ffffff16;
+ border-radius:22px;
+ font-size:13px;
+ direction:rtl;
+ white-space:nowrap;
+ max-width:95%;
+ text-overflow:ellipsis;
+ overflow:hidden;
+ z-index:30;
+ opacity:0;
+ pointer-events:none;
+ transition:opacity .18s;
+}
+
+#hud.on{
+ opacity:1;
+}
+
+#unmute{
+ position:absolute;
+ top:12px;
+ left:50%;
+ transform:translateX(-50%);
+ z-index:10;
+ background:var(--ac);
+ border-radius:20px;
+ color:white;
+ padding:7px 14px;
+ font-size:12px;
+ font-weight:700;
+ white-space:nowrap;
+ direction:rtl;
+ box-shadow:0 4px 18px #000a;
+}
+
+#unmute:active{
+ transform:translateX(-50%) scale(.95);
+}
+
+#divider{
+ position:absolute;
+ z-index:9;
+ left:50%;
+ top:var(--split);
+ width:48px;
+ height:20px;
+ transform:translate(-50%,-50%);
+ display:grid;
+ place-items:center;
+ touch-action:none;
+ cursor:row-resize;
+}
+
+#divider:before{
+ content:"";
+ width:34px;
+ height:5px;
+ border-radius:6px;
+ background:#eee;
+ box-shadow:0 1px 6px #000;
+}
+
+#divider.vertical{
+ top:50%;
+ left:var(--split);
+ width:20px;
+ height:48px;
+ cursor:col-resize;
+}
+
+#divider.vertical:before{
+ width:5px;
+ height:34px;
+}
+
+.hide #divider{
+ opacity:0;
+ pointer-events:none;
+}
+
+/* التركيز البصري */
+
+.mask{
+ position:absolute;
+ z-index:2;
+ width:40%;
+ height:40%;
+ border:1px solid #ffffff88;
+ box-shadow:0 0 0 2500px #000b;
+ border-radius:20px;
+ pointer-events:none;
+}
+
+.mask.circle{
+ border-radius:50%;
+}
+
+/* الكادر المجمد */
+
+#freeze{
+ position:absolute;
+ right:12px;
+ bottom:12px;
+ width:37%;
+ min-width:90px;
+ z-index:15;
+ border:1px solid #ffffff70;
+ border-radius:12px;
+ background:#000;
+ overflow:hidden;
+ box-shadow:0 4px 20px #000c;
+ touch-action:none;
+}
+
+#freezeCanvas{
+ display:block;
+ width:100%;
+ height:auto;
+ pointer-events:none;
+}
+
+#freezeTools{
+ position:absolute;
+ top:3px;
+ right:3px;
+ display:flex;
+ gap:3px;
+}
+
+#freezeTools button{
+ border-radius:7px;
+ background:#000c;
+ min-width:24px;
+ height:24px;
+ font-size:12px;
+}
 
 /* شريط تعدد الشاشات */
-.mbar{display:flex;flex-direction:column;gap:5px;direction:rtl;padding:8px 10px 4px;border-top:1px solid #ffffff12}
-.mbar[hidden]{display:none}
-.m-top{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
-.m-top button{height:31px;padding:0 6px;border-radius:10px;background:var(--sf2);border:1px solid #ffffff16;font-size:11px;font-weight:700;color:var(--tx);white-space:nowrap}
-#allpp{background:var(--ac);border-color:transparent;color:#fff}
-#solo.on,#sync.on{background:#fff;color:#000;border-color:transparent}
-.lays{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
-.lays button{height:29px;padding:0 6px;border-radius:10px;background:var(--sf2);border:1px solid #ffffff14;font-size:11px;font-weight:700;color:var(--mu);white-space:nowrap}
-.lays button.on{background:var(--ac);color:#fff;border-color:transparent}
 
-.r1{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--tx);font-variant-numeric:tabular-nums;direction:ltr;padding:2px 10px 10px}
-#bar{position:relative;flex:1;min-width:64px;height:30px;touch-action:none;cursor:pointer}
-#bar:before{content:"";position:absolute;left:0;right:0;top:13px;height:4px;background:var(--tk);border-radius:3px}
-#bf,#pg{position:absolute;top:13px;height:4px;left:0;width:0;border-radius:3px}
-#bf{background:#52525b}#pg{background:linear-gradient(90deg,#b81219,#ff3b44);box-shadow:0 0 8px #e0242b88}
-#th{position:absolute;top:7px;left:0;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--ac);box-shadow:0 0 8px #e0242baa}
-#mA,#mB{position:absolute;top:8px;width:3px;height:14px;background:#ffd54a;display:none;border-radius:2px}
-#seg{position:absolute;top:12px;height:6px;background:#ffd54a88;border-radius:3px;display:none;pointer-events:none}
-.rb-mini{height:28px;padding:0 6px;border-radius:9px;background:var(--sf2);border:1px solid #ffffff16;font-size:11px;font-weight:700;color:var(--tx);display:inline-grid;place-items:center;flex-shrink:0;white-space:nowrap}
-.rb-mini.on{background:var(--ac);border-color:transparent;color:#fff}
-.rb-mini svg{width:15px;height:15px}
-#fs{width:28px;height:28px;display:grid;place-items:center;color:var(--tx);flex-shrink:0;border-radius:8px}
-#fs svg{width:19px;height:19px}
+.mbar{
+ padding:8px 10px 4px;
+ border-top:1px solid #ffffff12;
+ display:flex;
+ flex-direction:column;
+ gap:5px;
+}
 
-/* أدوات التحكم */
-#bot{position:relative;z-index:2;padding:0 12px 4px;direction:ltr}
+.m-top,.lays{
+ display:grid;
+ gap:5px;
+}
 
-.jp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;direction:ltr;margin:0 0 10px}
-.jp button{min-height:46px;border-radius:23px;font-size:13px;font-weight:700;background:var(--sf);border:1px solid #ffffff16;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
-.jp svg{width:15px;height:15px;flex-shrink:0}
+.m-top{
+ grid-template-columns:repeat(3,1fr);
+}
 
-.sps{display:flex;align-items:center;gap:10px;direction:rtl;background:var(--sf);border:1px solid #ffffff16;border-radius:18px;padding:6px 14px;min-height:50px;margin:0 0 10px}
-#spr{-webkit-appearance:none;appearance:none;direction:ltr;flex:1;min-width:80px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--ac) var(--sp,20%),var(--tk) var(--sp,20%));margin:0}
-#spr::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--ac);box-shadow:0 0 8px #e0242baa;cursor:pointer}
-#spr::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--ac);border:0;box-shadow:0 0 8px #e0242baa;cursor:pointer}
-.sps .dv{width:1px;height:24px;background:#ffffff1a;flex-shrink:0}
-.sps .spl{font-size:13px;font-weight:700;white-space:nowrap}
-#spv{background:var(--sf2);border-radius:12px;height:36px;min-width:52px;padding:0 10px;font-size:13px;font-weight:700;color:var(--tx);direction:ltr;display:grid;place-items:center;flex-shrink:0}
+.lays{
+ grid-template-columns:repeat(4,1fr);
+}
 
-.ab{display:flex;align-items:center;gap:8px;direction:ltr;margin:0 0 10px}
-.ab button{flex:1;min-height:50px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:25px;background:var(--sf);border:1px solid #ffffff16;font-size:13px;font-variant-numeric:tabular-nums;padding:0 10px}
-.ab span{direction:rtl}.ab b{width:28px;height:28px;border-radius:50%;background:var(--sf2);display:grid;place-items:center;font-size:13px}
-.ab button.on{border-color:#ffd54a}.ab .on b{background:#ffd54a;color:#000}
-.ab #bc{flex:0 0 52px;width:52px;height:52px;min-height:52px;border-radius:50%;font-size:18px;font-weight:700;color:var(--tx);padding:0}
+.m-top button,.lays button{
+ border-radius:10px;
+ height:32px;
+ padding:0 4px;
+ font-size:11px;
+ font-weight:700;
+ background:var(--sf2);
+ border:1px solid var(--line);
+ white-space:nowrap;
+}
 
-.qbar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;direction:rtl;margin:0}
-.qbar button{min-height:38px;padding:0 8px;border-radius:19px;background:var(--sf);border:1px solid #ffffff16;font-size:12px;font-weight:700;color:var(--mu);white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:4px}
-#grd.on{color:#fff;border-color:#e0242b88;background:#1d1214}
-#oh.on,#skim.on{background:var(--ac);border-color:transparent;color:#fff}
+.m-top button.on,.lays button.on,#allpp{
+ background:var(--ac);
+ border-color:transparent;
+ color:white;
+}
 
-/* شريط المونتاج (النبضة + مدتها) والإضاءة */
-.qbar2{display:grid;grid-template-columns:1.15fr auto 1fr;gap:6px;direction:rtl;margin-top:8px}
-.qbar2 button,.qbar3 button,.qbar3 label{min-height:42px;padding:0 10px;border-radius:21px;background:var(--sf);border:1px solid #ffffff16;font-size:12px;font-weight:700;color:var(--tx);white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:5px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
-#stut{border-color:#e0242b66;background:linear-gradient(180deg,#1d1215,#140c0f)}
-#stut.on{background:var(--ac);border-color:transparent;color:#fff;transform:scale(.95);box-shadow:0 0 18px #e0242baa}
-#stutLen{min-width:50px;padding:0 8px;background:var(--sf2);border-color:#e0242b55;direction:ltr}
-#ambBtn.on{background:linear-gradient(135deg,#e0242b,#7c3aed);border-color:transparent;color:#fff;box-shadow:0 0 16px #e0242b66}
+#solo.on,#sync.on{
+ background:white;
+ color:#000;
+}
 
-/* شريط التتبع + بلا حواف + ملف الجهاز */
-.qbar3{display:grid;grid-template-columns:1.15fr 1fr .85fr;gap:6px;direction:rtl;margin-top:8px}
-#trkBtn.on,#fillBtn.on{background:var(--ac);border-color:transparent;color:#fff;box-shadow:0 0 14px #e0242b66}
-#fillBtn.crop{background:linear-gradient(135deg,#ff3b44,#f59e0b);border-color:transparent;color:#fff}
+/* شريط الوقت */
 
-/* لوحة خيارات التتبع */
-#tbar{margin-top:8px;padding:8px 10px;border-radius:16px;background:var(--sf);border:1px solid #e0242b66;direction:rtl;display:flex;flex-direction:column;gap:6px}
-#tbar[hidden]{display:none}
-.t-row{display:grid;grid-template-columns:1fr 1fr auto;gap:6px}
-.t-row button{min-height:36px;padding:0 8px;border-radius:11px;background:var(--sf2);border:1px solid #ffffff16;font-size:12px;font-weight:700;color:var(--tx);white-space:nowrap}
-.t-row button.on{background:var(--ac);border-color:transparent;color:#fff}
-.t-parts{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
-.t-parts[hidden]{display:none}
-.t-parts button{min-height:32px;padding:0 2px;border-radius:9px;background:var(--sf2);border:1px solid #ffffff14;font-size:11px;font-weight:700;color:var(--mu)}
-.t-parts button.on{background:#fff;color:#000;border-color:transparent}
-#tmsg{font-size:11px;color:#d4d2da;text-align:center;min-height:1.2em}
+.r1{
+ display:flex;
+ align-items:center;
+ direction:ltr;
+ gap:5px;
+ padding:3px 10px 10px;
+ font-size:11px;
+ font-variant-numeric:tabular-nums;
+}
 
-.jp button:active,.ab button:active,#fs:active,.rb-mini:active,.m-top button:active,.lays button:active,#unmute:active,#inst:active,.qbar button:active,#stutLen:active,#ambBtn:active,.qbar3 button:active,.qbar3 label:active,.t-row button:active,.t-parts button:active{transform:scale(.94)}
+#bar{
+ position:relative;
+ flex:1;
+ min-width:35px;
+ height:30px;
+ touch-action:none;
+ cursor:pointer;
+}
 
-/* وضع اليد الواحدة */
-body.one-r .w,body.one-l .w{min-height:100dvh;justify-content:flex-end;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
-body.one-r .top-bar,body.one-l .top-bar{order:3;padding:8px 10px 0}
-body.one-r #bot,body.one-l #bot{padding:0 10px 2px}
-body.one-r #vc-wrap,body.one-l #vc-wrap{margin:4px 10px 8px}
-body.one-r .jp button,body.one-l .jp button{min-height:40px;font-size:12px}
-body.one-r .sps,body.one-l .sps{min-height:44px;padding:4px 10px}
-body.one-r .ab button,body.one-l .ab button{min-height:44px;font-size:12px;padding:0 6px}
-body.one-r .ab #bc,body.one-l .ab #bc{flex:0 0 46px;width:46px;height:46px;min-height:46px}
-body.one-r .qbar button,body.one-l .qbar button{min-height:36px;font-size:11px;padding:0 4px}
-body.one-r .qbar2 button,body.one-l .qbar2 button,body.one-r .qbar3 button,body.one-l .qbar3 button,body.one-r .qbar3 label,body.one-l .qbar3 label{min-height:38px;font-size:11px;padding:0 5px}
-body.one-r .top-bar,body.one-r #bot,body.one-r #mbar,body.one-r #r1{width:86%;margin-left:auto;margin-right:0}
-body.one-l .top-bar,body.one-l #bot,body.one-l #mbar,body.one-l #r1{width:86%;margin-right:auto;margin-left:0}
-body.one-r #inp .go,body.one-l #inp .go{min-height:44px;padding:0 12px;font-size:13px}
-body.one-r .add-btn,body.one-l .add-btn{flex:0 0 44px;min-height:44px}
-body.one-r .ur-wrap,body.one-l .ur-wrap{height:44px}
+#bar:before,#bf,#pg{
+ position:absolute;
+ content:"";
+ height:4px;
+ top:13px;
+ left:0;
+ border-radius:4px;
+}
 
-/* ملء الشاشة */
-#pl:fullscreen{padding:0;width:100%;height:100%;background:#000}
-#pl:fullscreen #vc-wrap{margin:0;height:100%}
-#pl:fullscreen #amb{display:none}
-#pl:fullscreen #vc{margin:0;border:0;border-radius:0;height:100%;box-shadow:none;transform:none}
-#pl:fullscreen #st,#pl:fullscreen #vc.multi #st,#pl:fullscreen #vc.multi.m3 #st,#pl:fullscreen #vc.v916 #st{width:100%;max-height:none;border:0;aspect-ratio:auto;height:100%}
-#pl:fullscreen #bot{position:absolute;left:0;right:0;bottom:0;z-index:8;width:100%;margin:0;background:linear-gradient(transparent,#000e);padding:10px 14px 14px;transition:opacity .25s}
-#pl:fullscreen #vc.hide~#bot{opacity:0;pointer-events:none}
-#pl:fullscreen .mbar{width:100%;margin:0;border:0;padding:4px 0 6px}
-#pl:fullscreen .r1{width:100%;margin:0;padding:2px 0 10px}
+#bar:before{
+ right:0;
+ background:var(--tk);
+}
+
+#bf{
+ width:0;
+ background:#52525b;
+}
+
+#pg{
+ width:0;
+ background:linear-gradient(90deg,#b81219,#ff3b44);
+ box-shadow:0 0 8px #e0242b88;
+}
+
+#th{
+ position:absolute;
+ top:7px;
+ left:0;
+ width:16px;
+ height:16px;
+ margin-left:-8px;
+ border-radius:50%;
+ background:var(--ac);
+ box-shadow:0 0 8px #e0242baa;
+}
+
+#mA,#mB{
+ position:absolute;
+ top:8px;
+ width:3px;
+ height:14px;
+ background:#ffd54a;
+ border-radius:2px;
+}
+
+#seg{
+ position:absolute;
+ height:6px;
+ top:12px;
+ background:#ffd54a77;
+ border-radius:3px;
+}
+
+.rb-mini,#fs{
+ flex-shrink:0;
+ min-width:27px;
+ height:29px;
+ padding:0 6px;
+ border-radius:9px;
+ background:var(--sf2);
+ border:1px solid var(--line);
+ font-size:12px;
+ font-weight:700;
+}
+
+#fs{
+ font-size:19px;
+ background:none;
+ border:0;
+}
+
+.rb-mini.on{
+ background:var(--ac);
+ border-color:transparent;
+}
+
+/* أدوات التحكم الأصلية */
+
+#bot{
+ position:relative;
+ z-index:3;
+ padding:0 12px 4px;
+}
+
+.jp{
+ display:grid;
+ grid-template-columns:repeat(4,1fr);
+ gap:8px;
+ direction:ltr;
+ margin-bottom:10px;
+}
+
+.jp button{
+ min-height:46px;
+ border-radius:23px;
+ background:var(--sf);
+ border:1px solid var(--line);
+ font-size:13px;
+ font-weight:700;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ gap:5px;
+ white-space:nowrap;
+}
+
+.sps{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ background:var(--sf);
+ border:1px solid var(--line);
+ border-radius:18px;
+ padding:6px 14px;
+ min-height:50px;
+ margin-bottom:10px;
+}
+
+input[type="range"]{
+ direction:ltr;
+ accent-color:var(--ac);
+ min-width:0;
+ cursor:pointer;
+}
+
+#spr{
+ flex:1;
+ width:100%;
+ height:6px;
+}
+
+.sps .dv{
+ width:1px;
+ height:24px;
+ background:#ffffff1a;
+}
+
+.sps span{
+ font-size:13px;
+ font-weight:700;
+}
+
+#spv{
+ background:var(--sf2);
+ border-radius:12px;
+ height:36px;
+ min-width:53px;
+ padding:0 8px;
+ font-weight:700;
+ font-size:13px;
+ direction:ltr;
+}
+
+.ab{
+ display:flex;
+ gap:8px;
+ align-items:center;
+ direction:ltr;
+ margin-bottom:10px;
+}
+
+.ab button{
+ flex:1;
+ min-height:50px;
+ border-radius:25px;
+ background:var(--sf);
+ border:1px solid var(--line);
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ gap:8px;
+ font-size:13px;
+ padding:0 8px;
+ white-space:nowrap;
+}
+
+.ab b{
+ width:28px;
+ height:28px;
+ border-radius:50%;
+ background:var(--sf2);
+ display:grid;
+ place-items:center;
+}
+
+.ab span{
+ direction:rtl;
+}
+
+.ab button.on{
+ border-color:#ffd54a;
+}
+
+.ab .on b{
+ background:#ffd54a;
+ color:#000;
+}
+
+.ab #bc{
+ flex:0 0 50px;
+ width:50px;
+ height:50px;
+ border-radius:50%;
+ font-size:18px;
+}
+
+.qbar,.qbar2,.qbar3{
+ display:grid;
+ gap:7px;
+ direction:rtl;
+}
+
+.qbar{
+ grid-template-columns:repeat(3,1fr);
+}
+
+.qbar2{
+ margin-top:8px;
+ grid-template-columns:1.15fr auto 1fr;
+}
+
+.qbar3{
+ margin-top:8px;
+ grid-template-columns:1.2fr 1fr .8fr;
+}
+
+.qbar button,.qbar2 button,
+.qbar3 button,.qbar3 label{
+ min-height:42px;
+ border-radius:21px;
+ background:var(--sf);
+ border:1px solid var(--line);
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ gap:4px;
+ padding:0 6px;
+ font-size:12px;
+ font-weight:700;
+ white-space:nowrap;
+ cursor:pointer;
+ user-select:none;
+}
+
+.qbar button{
+ min-height:38px;
+ color:var(--mu);
+}
+
+#grd.on{
+ color:white;
+ border-color:#e0242b88;
+ background:#1d1214;
+}
+
+#stut{
+ touch-action:none;
+ border-color:#e0242b66;
+ background:linear-gradient(180deg,#1d1215,#140c0f);
+}
+
+#stutLen{
+ min-width:50px;
+ direction:ltr;
+ background:var(--sf2);
+}
+
+#stut.on,#oh.on,#skim.on,
+#fillBtn.on,#darkBtn.on{
+ background:var(--ac);
+ color:white;
+ border-color:transparent;
+}
+
+#fillBtn.crop{
+ background:linear-gradient(135deg,#ff3b44,#b66c00);
+}
+
+#ambBtn.on{
+ background:linear-gradient(135deg,#e0242b,#7c3aed);
+ color:white;
+ border-color:transparent;
+ box-shadow:0 0 16px #e0242b66;
+}
+
+#stut.on{
+ box-shadow:0 0 20px #e0242b88;
+}
+
+/* لوحة الإعدادات */
+
+#overlay{
+ position:fixed;
+ inset:0;
+ z-index:100;
+ display:flex;
+ align-items:flex-end;
+ justify-content:center;
+ background:#0009;
+ backdrop-filter:blur(5px);
+}
+
+#sheet{
+ width:min(100%,600px);
+ max-height:85dvh;
+ overflow:auto;
+ background:#151519;
+ border:1px solid #ffffff20;
+ border-radius:26px 26px 0 0;
+ padding:10px 16px calc(22px + env(safe-area-inset-bottom));
+ box-shadow:0 -10px 60px #0009;
+ animation:sheetIn .2s ease-out;
+}
+
+@keyframes sheetIn{
+ from{transform:translateY(40px);opacity:0}
+ to{transform:translateY(0);opacity:1}
+}
+
+.handle{
+ width:44px;
+ height:4px;
+ background:#505058;
+ border-radius:5px;
+ margin:0 auto 15px;
+}
+
+.sheet-title{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ margin-bottom:14px;
+}
+
+.sheet-title h3{
+ margin:0;
+ font-size:17px;
+}
+
+#closeSheet{
+ width:32px;
+ height:32px;
+ background:var(--sf2);
+ border-radius:50%;
+}
+
+.options{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:8px;
+ margin-bottom:12px;
+}
+
+.options.three{
+ grid-template-columns:repeat(3,minmax(0,1fr));
+}
+
+.options.four{
+ grid-template-columns:repeat(4,minmax(0,1fr));
+}
+
+.opt{
+ min-height:46px;
+ padding:8px;
+ border-radius:14px;
+ background:var(--sf2);
+ border:1px solid var(--line);
+ font-size:13px;
+ font-weight:650;
+}
+
+.opt.on{
+ background:#e0242b;
+ border-color:transparent;
+ color:white;
+}
+
+.opt.danger{
+ background:#40151b;
+ color:#ffadb2;
+}
+
+.opt.full{
+ width:100%;
+ margin-bottom:10px;
+}
+
+.setting{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ background:#1e1e24;
+ border:1px solid #ffffff0c;
+ border-radius:14px;
+ padding:11px;
+ margin-bottom:8px;
+ min-height:48px;
+ font-size:13px;
+}
+
+.setting input[type="range"]{
+ flex:1;
+ width:100%;
+}
+
+.setting output{
+ min-width:42px;
+ text-align:center;
+ direction:ltr;
+ font-size:12px;
+ color:#ff9a9e;
+}
+
+.setting input[type="checkbox"]{
+ width:21px;
+ height:21px;
+ accent-color:var(--ac);
+ margin-right:auto;
+}
+
+.setting input[type="color"]{
+ margin-right:auto;
+ width:50px;
+ height:30px;
+ border:0;
+ background:none;
+}
+
+.setting input[type="number"]{
+ width:75px;
+ padding:6px;
+ background:#09090b;
+ border:1px solid var(--line);
+ border-radius:8px;
+ direction:ltr;
+}
+
+.sub{
+ color:#b0afb8;
+ font-size:12px;
+ line-height:1.8;
+ margin:12px 2px;
+}
+
+.section{
+ font-size:13px;
+ color:#eee;
+ font-weight:700;
+ margin:16px 0 9px;
+}
+
+/* عجلة الإبهام */
+
+#wheel{
+ position:fixed;
+ width:204px;
+ height:204px;
+ border-radius:50%;
+ z-index:90;
+ background:radial-gradient(circle,#24242ae8,#0e0e13f5);
+ border:1px solid #ffffff25;
+ box-shadow:0 5px 45px #000c;
+ backdrop-filter:blur(12px);
+ pointer-events:none;
+ direction:ltr;
+}
+
+#wheel .wi{
+ position:absolute;
+ width:43px;
+ height:43px;
+ border-radius:50%;
+ background:#ffffff0d;
+ display:grid;
+ place-items:center;
+ font-size:21px;
+ transform:translate(-50%,-50%);
+}
+
+#wheel .wi.hot{
+ background:var(--ac);
+ box-shadow:0 0 16px #e0242b99;
+}
+
+#wheelCenter{
+ position:absolute;
+ inset:65px;
+ background:#ffffff12;
+ border-radius:50%;
+ display:grid;
+ place-items:center;
+ text-align:center;
+ direction:rtl;
+ font-size:11px;
+ font-weight:700;
+}
+
+/* اليد الواحدة */
+
+body.one-r .w,
+body.one-l .w{
+ min-height:100dvh;
+ justify-content:flex-end;
+}
+
+body.one-r .top-bar,
+body.one-l .top-bar{
+ order:3;
+ padding:8px 10px 0;
+}
+
+body.one-r #bot,
+body.one-l #bot{
+ padding:0 10px 2px;
+}
+
+body.one-r #bot,
+body.one-r .top-bar{
+ width:89%;
+ margin-left:auto;
+}
+
+body.one-l #bot,
+body.one-l .top-bar{
+ width:89%;
+ margin-right:auto;
+}
+
+body.one-r .jp button,
+body.one-l .jp button{
+ min-height:40px;
+ font-size:11px;
+}
+
+body.one-r .qbar button,
+body.one-l .qbar button,
+body.one-r .qbar2 button,
+body.one-l .qbar2 button,
+body.one-r .qbar3 button,
+body.one-l .qbar3 button{
+ font-size:11px;
+ padding:0 4px;
+}
+
+/* الغرفة المظلمة وملء الشاشة */
+
+body.dark{
+ background:#000;
+ overflow:hidden;
+}
+
+body.dark .top-bar{
+ display:none;
+}
+
+body.dark #pl,
+#pl:fullscreen,
+#pl.fakefs{
+ position:fixed;
+ inset:0;
+ width:100%;
+ height:100dvh;
+ max-width:none;
+ background:#000;
+ z-index:50;
+}
+
+body.dark #vc-wrap,
+#pl:fullscreen #vc-wrap,
+#pl.fakefs #vc-wrap{
+ margin:0;
+ height:100%;
+}
+
+body.dark #vc,
+#pl:fullscreen #vc,
+#pl.fakefs #vc{
+ width:100%;
+ height:100%;
+ border:0;
+ border-radius:0;
+ box-shadow:none;
+ transform:none;
+}
+
+body.dark #st,
+#pl:fullscreen #st,
+#pl.fakefs #st{
+ width:100%!important;
+ height:100%!important;
+ aspect-ratio:auto!important;
+}
+
+body.dark #bot,
+#pl:fullscreen #bot,
+#pl.fakefs #bot{
+ position:absolute;
+ bottom:0;
+ left:0;
+ right:0;
+ width:100%!important;
+ max-height:65dvh;
+ overflow:auto;
+ z-index:20;
+ background:linear-gradient(transparent,#000e 12%);
+ padding:18px 12px calc(12px + env(safe-area-inset-bottom));
+ transition:opacity .25s;
+}
+
+body.dark #pl.controls-hidden #bot,
+#pl:fullscreen.controls-hidden #bot,
+#pl.fakefs.controls-hidden #bot{
+ opacity:0;
+ pointer-events:none;
+}
+
+#pl:fullscreen #amb,
+#pl.fakefs #amb{
+ display:none;
+}
+
+#exitDark{
+ position:absolute;
+ z-index:22;
+ top:calc(12px + env(safe-area-inset-top));
+ right:12px;
+ background:#17171bd9;
+ border:1px solid #ffffff33;
+ border-radius:17px;
+ padding:7px 12px;
+ font-size:12px;
+}
+
+.controls-hidden #exitDark{
+ opacity:0;
+ pointer-events:none;
+}
+
+@media(max-width:370px){
+ .jp button{font-size:11px}
+ .qbar button,.qbar2 button,.qbar3 button,.qbar3 label{
+  font-size:10px;
+  padding:0 4px;
+ }
+ .ab button{font-size:11px}
+ .r1{gap:3px;font-size:10px}
+ .rb-mini{padding:0 4px}
+ #go{padding:0 12px}
+}
+
+@media(prefers-reduced-motion:reduce){
+ *{
+  animation-duration:.01ms!important;
+  transition-duration:.01ms!important;
+ }
+}
 </style>
 </head>
+
 <body>
 <div class="w">
+
 <div class="top-bar">
-  <div id="inp">
-    <button class="go" id="go"><span>تشغيل</span><svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg></button>
-    <button type="button" class="add-btn" id="add" title="إضافة فيديو إضافي (حد أقصى 4)" aria-label="إضافة فيديو">+</button>
-    <div class="ur-wrap" onclick="document.getElementById('ur').focus()">
-      <textarea id="ur" rows="1" placeholder="الصق رابط أو ألبوم (حتى 4)"></textarea>
-      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="10" width="2" height="4" rx="1"/><rect x="7" y="7" width="2" height="10" rx="1"/><rect x="11" y="4" width="2" height="16" rx="1"/><rect x="15" y="7" width="2" height="10" rx="1"/><rect x="19" y="10" width="2" height="4" rx="1"/></svg>
-    </div>
+ <div id="inp">
+  <button id="go">تشغيل ▶</button>
+  <button id="add" title="ضغط مطول لخيارات الشاشات">+</button>
+  <div class="ur-wrap">
+   <textarea id="ur" rows="1"
+    placeholder="الصق رابط أو ألبوم (حتى 4)"></textarea>
+   <span class="wave">≋</span>
   </div>
-  <div id="msg"></div>
-  <button type="button" id="inst" hidden>📲 تثبيت Homy كتطبيق</button>
+ </div>
+ <div id="msg"></div>
 </div>
+
 <div id="pl">
-<div id="vc-wrap">
-  <div id="amb" aria-hidden="true"><video id="ambV" muted playsinline referrerpolicy="no-referrer"></video></div>
+
+ <div id="vc-wrap">
+  <div id="amb">
+   <canvas id="ambCanvas" width="100" height="70"></canvas>
+  </div>
+
   <div id="vc">
-    <div id="st" class="hide">
-      <div id="grid" data-n="1" data-m="0"></div>
-      <div id="hud"></div>
-      <button type="button" id="unmute" hidden>🔇 اضغط لتشغيل الصوت</button>
-      <div id="top" class="ov"><div id="tt"></div></div>
+   <div id="st">
+    <div id="grid" data-n="1" data-m="0"></div>
+
+    <div id="divider" hidden></div>
+    <div id="hud"></div>
+
+    <button id="unmute" hidden>🔇 اضغط لتشغيل الصوت</button>
+
+    <div id="freeze" hidden>
+     <canvas id="freezeCanvas"></canvas>
+     <div id="freezeTools">
+      <button id="freezeUpdate">↻</button>
+      <button id="freezeSize">⤢</button>
+      <button id="freezeClose">✕</button>
+     </div>
     </div>
-    <div class="mbar" id="mbar" hidden>
-      <div class="m-top">
-        <button type="button" id="allpp">▶ تشغيل الكل</button>
-        <button type="button" id="solo" class="on">🎧 صوت ذكي</button>
-        <button type="button" id="sync">🔗 ربط الكل</button>
-      </div>
-      <div class="lays" id="lays">
-        <button type="button" data-m="0" class="on">الأساسي</button>
-        <button type="button" data-m="1">رئيسي</button>
-        <button type="button" data-m="2">أعمدة</button>
-        <button type="button" data-m="3">طفو</button>
-      </div>
+   </div>
+
+   <div id="mbar" class="mbar" hidden>
+    <div class="m-top">
+     <button id="allpp">▶ تشغيل الكل</button>
+     <button id="solo" class="on">🎧 صوت ذكي</button>
+     <button id="sync">🔗 ربط الكل</button>
     </div>
-    <div class="r1" id="r1"><span id="cu">00:00</span><div id="bar"><div id="bf"></div><div id="pg"></div><em id="seg"></em><i id="mA"></i><i id="mB"></i><b id="th"></b></div><span id="du">00:00</span><button type="button" class="rb-mini" id="mi" aria-label="مرآة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M8 7L3 12l5 5V7z" fill="currentColor"/><path d="M16 7l5 5-5 5V7z"/></svg></button><button type="button" class="rb-mini" id="ar" aria-label="وضع 9:16">9:16</button><button type="button" class="rb-mini" id="zm" aria-label="تكبير"></button><button id="fs" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
+    <div class="lays" id="lays">
+     <button data-m="0" class="on">الأساسي</button>
+     <button data-m="1">رئيسي</button>
+     <button data-m="2">أعمدة</button>
+     <button data-m="3">طفو</button>
+    </div>
+   </div>
+
+   <div class="r1" id="r1">
+    <span id="cu">00:00</span>
+    <div id="bar">
+     <div id="bf"></div>
+     <div id="pg"></div>
+     <em id="seg" hidden></em>
+     <i id="mA" hidden></i>
+     <i id="mB" hidden></i>
+     <b id="th"></b>
+    </div>
+    <span id="du">00:00</span>
+    <button class="rb-mini" id="mi">↔</button>
+    <button class="rb-mini" id="ar">9:16</button>
+    <button class="rb-mini" id="zm">🔍</button>
+    <button id="fs">⛶</button>
+   </div>
   </div>
-</div>
-<div id="bot">
-<div class="jp">
-  <button data-j="-600"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M9.5 4.5L3 10l6.5 5.5zm7 0L10 10l6.5 5.5z"/></svg><span>10 دقائق</span></button>
-  <button data-j="-60"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M9.5 4.5L3 10l6.5 5.5zm7 0L10 10l6.5 5.5z"/></svg><span>دقيقة</span></button>
-  <button data-j="60"><span>دقيقة</span><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M3.5 4.5L10 10l-6.5 5.5zm7 0L17 10l-6.5 5.5z"/></svg></button>
-  <button data-j="600"><span>10 دقائق</span><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M3.5 4.5L10 10l-6.5 5.5zm7 0L17 10l-6.5 5.5z"/></svg></button>
-</div>
-<div class="sps">
-  <input type="range" id="spr" min=".25" max="4" step=".05" value="1">
-  <i class="dv"></i>
-  <span class="spl">السرعة</span>
-  <i class="dv"></i>
-  <button type="button" id="spv" aria-label="إعادة السرعة إلى 1x">1x</button>
-</div>
-<div class="ab"><button id="ba"><b>A</b><span id="at">بداية المقطع</span></button><button id="bc" aria-label="مسح المقطع">✕</button><button id="bb"><b>B</b><span id="bt">نهاية المقطع</span></button></div>
-<div class="qbar">
-  <button type="button" id="grd" class="on">🛡 حماية: شغّال</button>
-  <button type="button" id="oh">✋ يد وحدة</button>
-  <button type="button" id="skim">⚡ تصفح</button>
-</div>
-<div class="qbar2">
-  <button type="button" id="stut">↻ نبضة سريعة</button>
-  <button type="button" id="stutLen" aria-label="مدة النبضة">1ث</button>
-  <button type="button" id="ambBtn">✨ إضاءة محيطية</button>
-</div>
-<div class="qbar3">
-  <button type="button" id="trkBtn">🎯 تتبع ذكي</button>
-  <button type="button" id="fillBtn">⬛ بلا حواف</button>
-  <label>📁 ملف<input type="file" id="fi" accept="video/*" multiple hidden></label>
-</div>
-<div id="tbar" hidden>
-  <div class="t-row">
-    <button type="button" id="tTap" class="on">🎯 لمس (أي شيء)</button>
-    <button type="button" id="tPose">🧍 جزء من الجسم</button>
-    <button type="button" id="tOff" aria-label="إيقاف التتبع">✕</button>
+ </div>
+
+ <button id="exitDark" hidden>✕ رجوع</button>
+
+ <div id="bot">
+
+  <div class="jp">
+   <button data-j="-600">◀◀ 10 دقائق</button>
+   <button data-j="-60">◀ دقيقة</button>
+   <button data-j="60">دقيقة ▶</button>
+   <button data-j="600">10 دقائق ▶▶</button>
   </div>
-  <div class="t-parts" id="tParts" hidden>
-    <button type="button" data-p="head" class="on">رأس</button>
-    <button type="button" data-p="shoulders">أكتاف</button>
-    <button type="button" data-p="waist">خصر</button>
-    <button type="button" data-p="hand">يد</button>
-    <button type="button" data-p="knees">ركب</button>
-    <button type="button" data-p="feet">قدم</button>
+
+  <div class="sps">
+   <input type="range" id="spr"
+    min=".25" max="4" step=".05" value="1">
+   <i class="dv"></i>
+   <span>السرعة</span>
+   <i class="dv"></i>
+   <button id="spv">1x</button>
   </div>
-  <div id="tmsg">المس أي نقطة أو جزء بالفيديو لتتبّعه</div>
-</div>
-</div>
+
+  <div class="ab">
+   <button id="ba"><b>A</b><span id="at">بداية المقطع</span></button>
+   <button id="bc">✕</button>
+   <button id="bb"><b>B</b><span id="bt">نهاية المقطع</span></button>
+  </div>
+
+  <div class="qbar">
+   <button id="grd" class="on">🛡 حماية: شغّال</button>
+   <button id="oh">✋ يد وحدة</button>
+   <button id="skim">⚡ تصفح</button>
+  </div>
+
+  <div class="qbar2">
+   <button id="stut">↻ نبضة سريعة</button>
+   <button id="stutLen">1ث</button>
+   <button id="ambBtn">✨ إضاءة محيطية</button>
+  </div>
+
+  <div class="qbar3">
+   <button id="darkBtn">🌑 غرفة مظلمة</button>
+   <button id="fillBtn">⬛ بلا حواف</button>
+   <label>
+    📁 ملف
+    <input type="file" id="fi" accept="video/*" multiple hidden>
+   </label>
+  </div>
+
+ </div>
+
+ <div id="overlay" hidden>
+  <div id="sheet">
+   <div class="handle"></div>
+   <div class="sheet-title">
+    <h3 id="sheetTitle"></h3>
+    <button id="closeSheet">✕</button>
+   </div>
+   <div id="sheetBody"></div>
+  </div>
+ </div>
+
+ <div id="wheel" hidden>
+  <div id="wheelCenter">اسحب</div>
+ </div>
+
 </div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.17/hls.min.js"></script>
 <script>
-const $=i=>document.getElementById(i),st=$('st'),vc=$('vc'),grid=$('grid'),bar=$('bar'),ambV=$('ambV');
+"use strict";
+
+/* =========================================================
+   Homy Studio
+   التهيئة
+========================================================= */
+
+const $=id=>document.getElementById(id);
+
+const grid=$("grid");
+const vc=$("vc");
+const st=$("st");
+const pl=$("pl");
+
 const MAX=4;
-const DEFAULT_WORKER='https://homy.alrheem2003.workers.dev';
-const store={get(k,d){try{const x=JSON.parse(localStorage.getItem(k));return x==null?d:x}catch(e){return d}},set(k,x){try{localStorage.setItem(k,JSON.stringify(x))}catch(e){}}};
-const STUT_LENS=[0.5,1,1.5,2,3];
-let slots=[],act=0,mode=0,soloAudio=true,syncAll=false,drag=0,ctlT,hudT,tapT,lastTap=0,lastSide='',deferredPrompt=null;
-let guardOn=!!store.get('grd',1),ohMode=+store.get('oh',0)||0,lastAudioIds=new Set();
-let skimOn=0,skimT=0,skimSlot=null,skimStep=30,skimPlayAt=0;
-let ambOn=!!store.get('amb',0),ambSrc='',lastAmbT=0;
-let stut=null,stutPulseT=0,stutLen=STUT_LENS.includes(+store.get('slen',1))?+store.get('slen',1):1;
-let trkPanel=false,trkMode='tap',trkPart='head',poseLM=null,poseLoading=false,lastTrkT=0,lastPoseTs=0;
 
-const trC=document.createElement('canvas'),trX=trC.getContext('2d',{willReadFrequently:true});
-const PARTS={head:[0],shoulders:[11,12],waist:[23,24],hand:[15,16],knees:[25,26],feet:[27,28]};
-const PART_NAMES={head:'الرأس',shoulders:'الأكتاف',waist:'الخصر',hand:'اليد',knees:'الركب',feet:'القدم'};
+const WORKER="https://homy.alrheem2003.workers.dev";
 
-const ZI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20M11 8v6M8 11h6"/></svg>';
-const sv=b=>'<svg viewBox="0 0 40 40" aria-hidden="true">'+b+'</svg>';
-const I={play:sv('<path d="M14 9v22l18-11z" fill="currentColor"/>'),pause:sv('<path d="M12 9h6v22h-6zM22 9h6v22h-6z" fill="currentColor"/>')};
-const PH='<svg viewBox="0 0 48 36" fill="currentColor" aria-hidden="true"><rect x="4" y="14" width="3" height="8" rx="1.5"/><rect x="11" y="9" width="3" height="18" rx="1.5"/><rect x="18" y="4" width="3" height="28" rx="1.5"/><rect x="25" y="10" width="3" height="16" rx="1.5"/><rect x="32" y="6" width="3" height="24" rx="1.5"/><rect x="39" y="13" width="3" height="10" rx="1.5"/></svg>';
-const fmt=s=>{if(!isFinite(s))return'0:00';s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),c=s%60;return(h?h+':':'')+String(m).padStart(2,'0')+':'+String(c).padStart(2,'0')};
-const nm=u=>{try{return decodeURIComponent(new URL(u).pathname.split('/').pop())||new URL(u).hostname}catch(e){return u}};
-const pk=u=>'p:'+u.split('?')[0],isBlob=u=>u.startsWith('blob:');
-const msg=t=>$('msg').textContent=t||'';
-const tmsg=t=>$('tmsg').textContent=t||'';
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+
+const storage={
+ get(key,def){
+  try{
+   const v=JSON.parse(localStorage.getItem("homy:"+key));
+   return v==null?def:v;
+  }catch{return def}
+ },
+ set(key,value){
+  try{
+   localStorage.setItem("homy:"+key,JSON.stringify(value));
+  }catch{}
+ }
+};
+
+const settings={
+ guard:storage.get("guard",true),
+ hand:storage.get("hand",0),
+ headphones:storage.get("headphones",true),
+ smartZoom:true,
+ wheel:true,
+ cinema:true,
+ ambient:storage.get("ambient",false),
+ ambMode:storage.get("ambMode","dynamic"),
+ ambPower:storage.get("ambPower",78),
+ ambBlur:storage.get("ambBlur",34),
+ ambColor:storage.get("ambColor","#e0242b"),
+ audioMode:"solo",
+ audioPreset:"original",
+ spatial:false,
+ background:20,
+ fade:.22,
+ pinned:null,
+ masterMute:true,
+ loopImprove:true,
+ directorTime:5,
+ directorOrder:"sequence",
+ directorSmooth:true,
+ rampDuration:8,
+ rampMin:.5,
+ rampMax:1.5,
+ maskShape:"circle",
+ maskPower:65,
+ stutLen:storage.get("stutLen",1)
+};
+
+let slots=[];
+let act=0;
+let mode=0;
+let split=50;
+let linkAll=false;
+let dark=false;
+let fakeFS=false;
+
+let hudTimer=0;
+let controlsTimer=0;
+let loading=false;
+let loadGeneration=0;
+
+let skim=null;
+let pulse=null;
+let director=null;
+let ramp=null;
+let echo=null;
+
+let lastAmb=0;
+let lastEcho=0;
+let lastCrop=0;
+
+let audioCtx=null;
+let audioOutputIds=null;
+let hlsPromise=null;
+
+let localFiles=new Set();
+
 const cur=()=>slots[act];
-function hud(t){const h=$('hud');h.textContent=t;h.classList.add('on');clearTimeout(hudT);hudT=setTimeout(()=>h.classList.remove('on'),1000)}
 
-/* ================= كشف وإزالة الحواف السوداء (بلا حواف / قصّ ذكي) ================= */
-function canReadVideo(s){
-  if(!s||!s.u||s.v.readyState<2)return{ok:false,why:'شغّل الفيديو أولاً'};
-  try{
-    trC.width=8;trC.height=8;
-    trX.drawImage(s.v,0,0,8,8);
-    trX.getImageData(0,0,1,1);
-    return{ok:true};
-  }catch(e){
-    return{ok:false,cors:true,why:'السيرفر يمنع قراءة الصورة — استخدم زر 📁 لملف من جهازك'};
-  }
+const sourceOf=s=>s?.master||s;
+
+const activeSource=()=>sourceOf(cur());
+
+const uniqueSources=()=>[
+ ...new Set(slots.map(sourceOf).filter(Boolean))
+];
+
+const loadedSources=()=>uniqueSources().filter(s=>s.u);
+
+function fmt(t){
+ if(!Number.isFinite(t)||t<0)return "00:00";
+
+ t=Math.floor(t);
+
+ const h=Math.floor(t/3600);
+ const m=Math.floor(t%3600/60);
+ const s=t%60;
+
+ return (h?h+":":"")+
+ String(m).padStart(2,"0")+":"+
+ String(s).padStart(2,"0");
 }
-function detectBlackBars(s){
-  if(!canReadVideo(s).ok)return 1.32;
-  try{
-    const vw=s.v.videoWidth||16,vh=s.v.videoHeight||9;
-    const W=120,H=Math.max(40,Math.round(120*vh/vw));
-    trC.width=W;trC.height=H;
-    trX.drawImage(s.v,0,0,W,H);
-    const d=trX.getImageData(0,0,W,H).data;
-    const isRowDark=y=>{
-      let sum=0,cnt=0;
-      for(let x=4;x<W-4;x+=3){const i=(y*W+x)*4;sum+=d[i]+d[i+1]+d[i+2];cnt++}
-      return cnt>0&&(sum/(cnt*3))<18;
-    };
-    const isColDark=x=>{
-      let sum=0,cnt=0;
-      for(let y=4;y<H-4;y+=3){const i=(y*W+x)*4;sum+=d[i]+d[i+1]+d[i+2];cnt++}
-      return cnt>0&&(sum/(cnt*3))<18;
-    };
-    let top=0,bot=0,left=0,right=0;
-    while(top<H*0.35&&isRowDark(top))top++;
-    while(bot<H*0.35&&isRowDark(H-1-bot))bot++;
-    while(left<W*0.35&&isColDark(left))left++;
-    while(right<W*0.35&&isColDark(W-1-right))right++;
-    const usableH=Math.max(0.4,(H-top-bot)/H);
-    const usableW=Math.max(0.4,(W-left-right)/W);
-    const barZoom=Math.max(1/usableH,1/usableW);
-    return barZoom>1.04?Math.min(2.6,barZoom*1.02):1;
-  }catch(e){return 1.32}
+
+function hud(text,duration=1300){
+ $("hud").textContent=text;
+ $("hud").classList.add("on");
+
+ clearTimeout(hudTimer);
+
+ hudTimer=setTimeout(()=>{
+  $("hud").classList.remove("on");
+ },duration);
 }
-$('fillBtn').onclick=()=>{
-  const s=cur();if(!s)return;
-  s.fill=(s.fill+1)%3;
-  if(s.fill===0){s.cropScale=1;if(!s.track&&s.zoom===1){s.panX=0;s.panY=0}hud('⬛ الوضع العادي')}
-  else if(s.fill===1){s.cropScale=1;hud('⬛ ملء الإطار بدون حواف')}
-  else{
-    s.cropScale=detectBlackBars(s);
-    hud(s.cropScale>1.04?'⬛ قصّ ذكي للحواف المدمجة ('+s.cropScale.toFixed(2)+'x)':'⬛ ملء الإطار (لا توجد حواف مدمجة)');
+
+function message(text=""){
+ $("msg").textContent=text;
+}
+
+function anyPlaying(){
+ return loadedSources().some(s=>!s.v.paused);
+}
+
+function allPlaying(){
+ const list=loadedSources();
+ return list.length>0&&list.every(s=>!s.v.paused);
+}
+
+function showControls(){
+ st.classList.remove("hide");
+ pl.classList.remove("controls-hidden");
+
+ clearTimeout(controlsTimer);
+
+ if(anyPlaying()){
+  controlsTimer=setTimeout(hideControls,3200);
+ }
+}
+
+function hideControls(){
+ if(!$("overlay").hidden)return;
+
+ st.classList.add("hide");
+ pl.classList.add("controls-hidden");
+}
+
+function toggleControls(){
+ if(st.classList.contains("hide"))showControls();
+ else hideControls();
+}
+
+/* =========================================================
+   الضغط المطول
+========================================================= */
+
+function longButton(el,shortFn,longFn,time=520){
+ let timer=0;
+ let fired=false;
+ let x=0,y=0;
+
+ el.addEventListener("contextmenu",e=>e.preventDefault());
+
+ el.addEventListener("pointerdown",e=>{
+  if(e.button!==0)return;
+
+  fired=false;
+  x=e.clientX;
+  y=e.clientY;
+
+  clearTimeout(timer);
+
+  timer=setTimeout(()=>{
+   fired=true;
+
+   if(navigator.vibrate)navigator.vibrate(18);
+
+   longFn();
+  },time);
+ });
+
+ el.addEventListener("pointermove",e=>{
+  if(Math.hypot(e.clientX-x,e.clientY-y)>12){
+   clearTimeout(timer);
   }
-  applyView(s);
+ });
+
+ ["pointerup","pointercancel","pointerleave"].forEach(event=>{
+  el.addEventListener(event,()=>clearTimeout(timer));
+ });
+
+ el.addEventListener("click",e=>{
+  if(fired){
+   e.preventDefault();
+   fired=false;
+   return;
+  }
+
+  shortFn(e);
+ });
+}
+
+/* =========================================================
+   اللوحات السفلية
+========================================================= */
+
+function openSheet(title){
+ clearTimeout(controlsTimer);
+
+ $("sheetTitle").textContent=title;
+ $("sheetBody").replaceChildren();
+
+ $("overlay").hidden=false;
+ $("sheet").scrollTop=0;
+
+ return $("sheetBody");
+}
+
+function closeSheet(){
+ $("overlay").hidden=true;
+ showControls();
+}
+
+$("closeSheet").onclick=closeSheet;
+
+$("overlay").onclick=e=>{
+ if(e.target===$("overlay"))closeSheet();
 };
 
-/* ================= التتبع التلقائي ================= */
-async function ensureReadable(s){
-  let chk=canReadVideo(s);
-  if(chk.ok)return true;
-  if(chk.cors&&s.u&&!isBlob(s.u)&&!/\.m3u8(\?|$)/i.test(s.u)){
-    tmsg('جاري تجهيز الفيديو للتتبع…');
-    await toMemory(s);
-    chk=canReadVideo(s);
-    if(chk.ok)return true;
+function section(text){
+ const d=document.createElement("div");
+ d.className="section";
+ d.textContent=text;
+ $("sheetBody").append(d);
+}
+
+function note(text){
+ const d=document.createElement("div");
+ d.className="sub";
+ d.textContent=text;
+ $("sheetBody").append(d);
+}
+
+function group(items,columns=2){
+ const g=document.createElement("div");
+
+ g.className="options"+
+ (columns===3?" three":columns===4?" four":"");
+
+ items.forEach(item=>{
+  const b=document.createElement("button");
+
+  b.className="opt"+(item.on?" on":"");
+  b.textContent=item.name;
+  b.disabled=!!item.disabled;
+  b.onclick=item.fn;
+
+  g.append(b);
+ });
+
+ $("sheetBody").append(g);
+
+ return g;
+}
+
+function action(name,fn,danger=false){
+ const b=document.createElement("button");
+
+ b.className="opt full"+(danger?" danger":"");
+ b.textContent=name;
+ b.onclick=fn;
+
+ $("sheetBody").append(b);
+
+ return b;
+}
+
+function toggleSetting(label,value,fn){
+ const row=document.createElement("label");
+ row.className="setting";
+
+ const text=document.createElement("span");
+ text.textContent=label;
+
+ const input=document.createElement("input");
+ input.type="checkbox";
+ input.checked=!!value;
+ input.onchange=()=>fn(input.checked);
+
+ row.append(text,input);
+ $("sheetBody").append(row);
+
+ return input;
+}
+
+function rangeSetting(label,min,max,step,value,fn,suffix=""){
+ const row=document.createElement("div");
+ row.className="setting";
+
+ const title=document.createElement("span");
+ title.textContent=label;
+
+ const input=document.createElement("input");
+ input.type="range";
+ input.min=min;
+ input.max=max;
+ input.step=step;
+ input.value=value;
+
+ const out=document.createElement("output");
+ out.textContent=value+suffix;
+
+ input.oninput=()=>{
+  out.textContent=input.value+suffix;
+  fn(+input.value);
+ };
+
+ row.append(title,input,out);
+ $("sheetBody").append(row);
+
+ return input;
+}
+
+/* =========================================================
+   الصوت والحماية
+========================================================= */
+
+function audioEligible(s){
+ if(!s?.u||!s.v)return false;
+
+ if(s.u.startsWith("blob:"))return true;
+
+ try{
+  return new URL(s.u).origin===location.origin||
+   !!s.corsOK;
+ }catch{return false}
+}
+
+async function initAudio(){
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;
+
+  if(!AC)return false;
+
+  if(!audioCtx)audioCtx=new AC();
+
+  if(audioCtx.state==="suspended"){
+   await audioCtx.resume();
   }
-  tmsg(chk.why);hud(chk.why);
+
+  return audioCtx.state==="running";
+ }catch{
   return false;
-}
-function screenToVideoNorm(s,clientX,clientY){
-  const box=s.el.getBoundingClientRect();
-  const cw=box.width||1,ch=box.height||1,vw=s.v.videoWidth||16,vh=s.v.videoHeight||9;
-  const cScale=Math.min(cw/vw,ch/vh);
-  const total=viewBounds(s).total;
-  const bw=vw*cScale,bh=vh*cScale;
-  const sx=clientX-box.left-cw/2,sy=clientY-box.top-ch/2;
-  const rx=(sx-s.panX)/(total*(s.mir?-1:1));
-  const ry=(sy-s.panY)/total;
-  return{nx:Math.max(0,Math.min(1,0.5+rx/bw)),ny:Math.max(0,Math.min(1,0.5+ry/bh))};
-}
-function normToPan(s,nx,ny){
-  const cw=s.el.clientWidth||1,ch=s.el.clientHeight||1,vw=s.v.videoWidth||16,vh=s.v.videoHeight||9;
-  const cScale=Math.min(cw/vw,ch/vh);
-  const b=viewBounds(s);
-  const rw=vw*cScale*b.total,rh=vh*cScale*b.total;
-  const vx=s.mir?(1-nx):nx;
-  return{
-    tx:Math.max(-b.mx,Math.min(b.mx,-(vx-0.5)*rw)),
-    ty:Math.max(-b.my,Math.min(b.my,-(ny-0.5)*rh)),
-    rw,rh,cw,ch,vx,ny
-  };
-}
-function updateDot(s,info){
-  if(!s.track||!s.track.active){s.dot.hidden=true;return}
-  const dx=info.cw/2+s.panX+(info.vx-0.5)*info.rw;
-  const dy=info.ch/2+s.panY+(info.ny-0.5)*info.rh;
-  s.dot.hidden=false;
-  s.dot.style.left=dx+'px';
-  s.dot.style.top=dy+'px';
-}
-function stopTrack(s){if(!s)return;s.track=null;s.dot.hidden=true}
-function stopAllTracks(){
-  slots.forEach(stopTrack);
-  trkPanel=false;
-  $('tbar').hidden=true;
-  $('trkBtn').classList.remove('on');
-  $('trkBtn').textContent='🎯 تتبع ذكي';
-}
-function initPatchTrack(s,nx,ny){
-  const vw=s.v.videoWidth||16,vh=s.v.videoHeight||9;
-  const TW=160,TH=Math.max(48,Math.round(160*(vh/vw)));
-  trC.width=TW;trC.height=TH;
-  trX.drawImage(s.v,0,0,TW,TH);
-  const d=trX.getImageData(0,0,TW,TH).data;
-  const PR=8,side=PR*2+1;
-  const cx=Math.max(PR,Math.min(TW-1-PR,Math.round(nx*TW)));
-  const cy=Math.max(PR,Math.min(TH-1-PR,Math.round(ny*TH)));
-  const tpl=new Float32Array(side*side*3);
-  let k=0;
-  for(let y=-PR;y<=PR;y++){
-    for(let x=-PR;x<=PR;x++){
-      const i=((cy+y)*TW+(cx+x))*4;
-      tpl[k++]=d[i];tpl[k++]=d[i+1];tpl[k++]=d[i+2];
-    }
-  }
-  s.track={mode:'tap',active:true,nx:cx/TW,ny:cy/TH,TW,TH,PR,side,tpl,conf:1};
-  const info=normToPan(s,s.track.nx,s.track.ny);
-  s.txPanX=info.tx;s.txPanY=info.ty;
-  updateDot(s,info);
-  tmsg('تم قفل الهدف — المس مكان ثاني لتغييره');
-  hud('🎯 تم قفل الهدف');
-}
-function stepPatchTrack(s){
-  const t=s.track,{TW,TH,PR,side,tpl}=t;
-  if(trC.width!==TW||trC.height!==TH){trC.width=TW;trC.height=TH}
-  trX.drawImage(s.v,0,0,TW,TH);
-  const d=trX.getImageData(0,0,TW,TH).data;
-  const px0=Math.max(PR,Math.min(TW-1-PR,Math.round(t.nx*TW)));
-  const py0=Math.max(PR,Math.min(TH-1-PR,Math.round(t.ny*TH)));
-  const SR=24;
-  const score=(cx,cy)=>{
-    let err=0,k=0;
-    for(let y=-PR;y<=PR;y+=2){
-      const row=(cy+y)*TW;
-      for(let x=-PR;x<=PR;x+=2){
-        const i=(row+cx+x)*4,ti=((y+PR)*side+(x+PR))*3;
-        err+=Math.abs(d[i]-tpl[ti])+Math.abs(d[i+1]-tpl[ti+1])+Math.abs(d[i+2]-tpl[ti+2]);
-        k++;
-      }
-    }
-    return err/k;
-  };
-  let bestE=1e9,bx=px0,by=py0;
-  for(let dy=-SR;dy<=SR;dy+=2){
-    const cy=py0+dy;if(cy<PR||cy>TH-1-PR)continue;
-    for(let dx=-SR;dx<=SR;dx+=2){
-      const cx=px0+dx;if(cx<PR||cx>TW-1-PR)continue;
-      const e=score(cx,cy);
-      if(e<bestE){bestE=e;bx=cx;by=cy}
-    }
-  }
-  const rx=bx,ry=by;
-  for(let dy=-2;dy<=2;dy++){
-    const cy=ry+dy;if(cy<PR||cy>TH-1-PR)continue;
-    for(let dx=-2;dx<=2;dx++){
-      const cx=rx+dx;if(cx<PR||cx>TW-1-PR)continue;
-      const e=score(cx,cy);
-      if(e<bestE){bestE=e;bx=cx;by=cy}
-    }
-  }
-  const conf=1-bestE/765;
-  t.conf=conf;
-  if(conf>0.74){
-    t.nx+=(bx/TW-t.nx)*0.45;
-    t.ny+=(by/TH-t.ny)*0.45;
-    if(conf>0.88){
-      let k=0;
-      for(let y=-PR;y<=PR;y++){
-        for(let x=-PR;x<=PR;x++){
-          const i=((by+y)*TW+(bx+x))*4;
-          tpl[k]=tpl[k]*0.9+d[i]*0.1;k++;
-          tpl[k]=tpl[k]*0.9+d[i+1]*0.1;k++;
-          tpl[k]=tpl[k]*0.9+d[i+2]*0.1;k++;
-        }
-      }
-    }
-  }
+ }
 }
 
-async function loadPose(){
-  if(poseLM)return poseLM;
-  if(poseLoading)return null;
-  poseLoading=true;
-  tmsg('جاري تحميل نموذج تتبع الجسم (مرة وحدة فقط)…');
-  try{
-    const mp=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision/vision_bundle.mjs');
-    const vision=await mp.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision/wasm');
-    const modelUrl='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task';
-    try{
-      poseLM=await mp.PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:modelUrl,delegate:'GPU'},runningMode:'VIDEO',numPoses:1});
-    }catch(gpuErr){
-      poseLM=await mp.PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:modelUrl,delegate:'CPU'},runningMode:'VIDEO',numPoses:1});
-    }
-    return poseLM;
-  }catch(e){
-    tmsg('تعذر تحميل نموذج الجسم — استخدم وضع (لمس)');
-    return null;
-  }finally{poseLoading=false}
-}
-function getPosePoint(lm,part){
-  if(part==='hand'){
-    const a=lm[15],b=lm[16];
-    if(!a&&!b)return null;
-    const pick=(!b||(a&&(a.visibility||0)>=(b.visibility||0)))?a:b;
-    return(pick&&((pick.visibility??1)>0.2))?{x:pick.x,y:pick.y}:null;
-  }
-  const ids=PARTS[part]||[0];
-  let sx=0,sy=0,c=0;
-  for(const id of ids){
-    const p=lm[id];
-    if(p&&((p.visibility??1)>0.18)){sx+=p.x;sy+=p.y;c++}
-  }
-  return c?{x:sx/c,y:sy/c}:null;
-}
-function stepPoseTrack(s){
-  if(!poseLM||s.v.readyState<2)return;
-  const ts=Math.max(lastPoseTs+1,Math.round(performance.now()));
-  lastPoseTs=ts;
-  let res;
-  try{res=poseLM.detectForVideo(s.v,ts)}catch(e){return}
-  const lm=res&&res.landmarks&&res.landmarks[0];
-  if(!lm)return;
-  const t=s.track;
-  if(t.pickNearest){
-    let bestP=trkPart,bestD=1e9;
-    for(const pk of Object.keys(PARTS)){
-      const pt=getPosePoint(lm,pk);
-      if(!pt)continue;
-      const dd=Math.hypot(pt.x-t.pickNearest.x,pt.y-t.pickNearest.y);
-      if(dd<bestD){bestD=dd;bestP=pk}
-    }
-    t.pickNearest=null;t.part=bestP;trkPart=bestP;
-    updatePartBtns();
-    tmsg('يتتبع: '+PART_NAMES[bestP]);
-    hud('🧍 تتبع: '+PART_NAMES[bestP]);
-  }
-  const pt=getPosePoint(lm,t.part||trkPart);
-  if(!pt)return;
-  t.nx+=(pt.x-t.nx)*0.32;
-  t.ny+=(pt.y-t.ny)*0.32;
-}
-function updatePartBtns(){
-  document.querySelectorAll('#tParts button').forEach(b=>b.classList.toggle('on',b.dataset.p===trkPart));
-}
-async function startPoseMode(s){
-  if(!(await ensureReadable(s)))return;
-  const lm=await loadPose();
-  if(!lm||!trkPanel||trkMode!=='pose')return;
-  s.track={mode:'pose',active:true,part:trkPart,nx:0.5,ny:0.5,pickNearest:null};
-  tmsg('يتتبع: '+PART_NAMES[trkPart]+' — اختار جزء ثاني أو المسه بالفيديو');
-  hud('🧍 تتبع الجسم شغّال');
-}
-function updateTrkUI(){
-  $('tbar').hidden=!trkPanel;
-  $('trkBtn').classList.toggle('on',trkPanel);
-  $('trkBtn').textContent=trkPanel?'🎯 إيقاف':'🎯 تتبع ذكي';
-  $('tTap').classList.toggle('on',trkMode==='tap');
-  $('tPose').classList.toggle('on',trkMode==='pose');
-  $('tParts').hidden=trkMode!=='pose';
-  updatePartBtns();
-}
-$('trkBtn').onclick=async()=>{
-  if(trkPanel){stopAllTracks();hud('تم إيقاف التتبع');return}
-  const s=cur();
-  if(!s||!s.u)return hud('شغّل فيديو أو اختر ملف أولاً');
-  if(!s.v916&&s.zoom<=1&&!s.fill){
-    s.v916=1;s.panX=0;s.panY=0;
-    vc.classList.toggle('v916',slots.length===1);
-    requestAnimationFrame(()=>syncAllViews());
-  }
-  trkPanel=true;trkMode='tap';
-  updateTrkUI();
-  if(await ensureReadable(s)){
-    tmsg('المس أي نقطة أو جزء بالفيديو لقفل التتبع عليه');
-    hud('🎯 المس الهدف بالفيديو');
-  }
-};
-$('tTap').onclick=async()=>{
-  trkMode='tap';updateTrkUI();
-  const s=cur();stopTrack(s);
-  if(await ensureReadable(s))tmsg('المس أي نقطة أو جزء بالفيديو لقفل التتبع عليه');
-};
-$('tPose').onclick=()=>{
-  trkMode='pose';updateTrkUI();
-  const s=cur();stopTrack(s);
-  startPoseMode(s);
-};
-$('tOff').onclick=()=>{stopAllTracks();hud('تم إيقاف التتبع')};
-document.querySelectorAll('#tParts button').forEach(b=>b.onclick=()=>{
-  trkPart=b.dataset.p;updatePartBtns();
-  const s=cur();
-  if(s&&s.track&&s.track.mode==='pose'){s.track.part=trkPart;tmsg('يتتبع: '+PART_NAMES[trkPart]);hud('🧍 '+PART_NAMES[trkPart])}
-});
+function buildAudioGraph(s){
+ if(s.graph)return true;
+ if(!audioCtx||!audioEligible(s))return false;
 
-/* اختيار ملفات محلية من الجهاز */
-$('fi').onchange=e=>{
-  const files=[...e.target.files].filter(f=>f.type.startsWith('video/')||/\.(mp4|webm|mkv|mov|m4v)$/i.test(f.name));
-  if(!files.length)return;
-  const slice=files.slice(0,MAX);
-  if(slice.length===1){
-    loadSlot(cur(),URL.createObjectURL(slice[0]),false,slice[0].name);
-    sel(act,true);
+ try{
+  const src=audioCtx.createMediaElementSource(s.v);
+  const gain=audioCtx.createGain();
+
+  const bass=audioCtx.createBiquadFilter();
+  bass.type="lowshelf";
+  bass.frequency.value=180;
+
+  const mid=audioCtx.createBiquadFilter();
+  mid.type="peaking";
+  mid.frequency.value=1800;
+  mid.Q.value=.8;
+
+  const high=audioCtx.createBiquadFilter();
+  high.type="highshelf";
+  high.frequency.value=5500;
+
+  const compressor=audioCtx.createDynamicsCompressor();
+  compressor.threshold.value=-12;
+  compressor.knee.value=20;
+  compressor.ratio.value=4;
+  compressor.attack.value=.005;
+  compressor.release.value=.25;
+
+  const pan=audioCtx.createStereoPanner?
+   audioCtx.createStereoPanner():null;
+
+  src.connect(bass);
+  bass.connect(mid);
+  mid.connect(high);
+  high.connect(compressor);
+  compressor.connect(gain);
+
+  if(pan){
+   gain.connect(pan);
+   pan.connect(audioCtx.destination);
   }else{
-    while(slots.length>slice.length)removeSlot(slots.length-1);
-    while(slots.length<slice.length)makeSlot();
-    slice.forEach((f,i)=>loadSlot(slots[i],URL.createObjectURL(f),i>0,f.name));
-    sel(0,true);
+   gain.connect(audioCtx.destination);
   }
-  e.target.value='';
-};
 
-/* الإضاءة المحيطية السينمائية */
-function applyAmbUI(){
-  document.body.classList.toggle('amb',ambOn);
-  const b=$('ambBtn');
-  b.classList.toggle('on',ambOn);
-  b.textContent=ambOn?'✨ إضاءة: شغّال':'✨ إضاءة محيطية';
-}
-function syncAmbient(force=false){
-  if(!ambOn||document.fullscreenElement||document.hidden){
-    if(!ambV.paused)ambV.pause();
-    if(!ambOn&&ambSrc){ambSrc='';ambV.removeAttribute('src');ambV.load();ambV.classList.remove('ready')}
-    return;
-  }
-  const s=cur();
-  if(!s||!s.u||/\.m3u8(\?|$)/i.test(s.u)){
-    if(ambSrc){ambSrc='';ambV.pause();ambV.removeAttribute('src');ambV.load();ambV.classList.remove('ready')}
-    return;
-  }
-  const src=s.v.currentSrc||s.v.src||s.u;
-  if(src!==ambSrc){
-    ambSrc=src;
-    ambV.classList.remove('ready');
-    ambV.src=src;
-    ambV.muted=true;
-    ambV.onloadeddata=()=>{if(ambOn)ambV.classList.add('ready')};
-    ambV.onerror=()=>{ambV.classList.remove('ready')};
-  }
-  ambV.style.transform=s.mir?'scaleX(-1)':'none';
-  ambV.playbackRate=s.v.playbackRate||1;
-  if(drag){if(!ambV.paused)ambV.pause();return}
-  if(force||Math.abs((ambV.currentTime||0)-(s.v.currentTime||0))>0.35){
-    try{ambV.currentTime=s.v.currentTime||0}catch(e){}
-  }
-  if(s.v.paused){if(!ambV.paused)ambV.pause()}
-  else if(ambV.paused){ambV.play().catch(()=>{})}
-}
-$('ambBtn').onclick=()=>{
-  ambOn=!ambOn;
-  store.set('amb',ambOn?1:0);
-  applyAmbUI();
-  syncAmbient(true);
-  hud(ambOn?'✨ تفعيل الإضاءة المحيطية':'تم إيقاف الإضاءة المحيطية');
-};
+  gain.gain.value=0;
 
-/* إعادة النبضة السريعة (أطول + قابلة لتغيير المدة) */
-function applyStutLenUI(){
-  $('stutLen').textContent=stutLen+'ث';
-}
-$('stutLen').onclick=()=>{
-  const idx=STUT_LENS.indexOf(stutLen);
-  stutLen=STUT_LENS[(idx+1)%STUT_LENS.length];
-  store.set('slen',stutLen);
-  applyStutLenUI();
-  hud('↻ مدة النبضة: '+stutLen+' ثانية');
-};
-function pulseVc(){
-  vc.classList.remove('pulse');
-  void vc.offsetWidth;
-  vc.classList.add('pulse');
-  clearTimeout(stutPulseT);
-  stutPulseT=setTimeout(()=>vc.classList.remove('pulse'),180);
-}
-function stopStut(){
-  if(!stut)return;
-  stut=null;
-  $('stut').classList.remove('on');
-  vc.classList.remove('pulse');
-}
-function startStut(){
-  const s=cur();
-  if(!s||!s.u||s.v.paused)return hud('شغّل الفيديو أول');
-  stopSkim(true);
-  const len=stutLen;
-  const start=Math.max(0,s.v.currentTime-len);
-  stut={s,start,len,count:0,max:3,downAt:Date.now(),lastJump:Date.now(),held:true};
-  $('stut').classList.add('on');
-  s.v.currentTime=start;
-  pulseVc();
-}
-const stutBtn=$('stut');
-stutBtn.addEventListener('contextmenu',e=>e.preventDefault());
-stutBtn.onpointerdown=e=>{e.preventDefault();stutBtn.setPointerCapture(e.pointerId);startStut()};
-stutBtn.onpointerup=stutBtn.onpointercancel=()=>{
-  if(!stut)return;
-  if(Date.now()-stut.downAt<260){stut.held=false;stut.max=3}
-  else stopStut();
-};
+  s.graph={src,gain,bass,mid,high,compressor,pan};
 
-/* الحماية: إيقاف وكتم تلقائي عند الخروج من التطبيق أو فصل السماعة */
-async function refreshAudioDevices(){
-  try{
-    if(!navigator.mediaDevices||!navigator.mediaDevices.enumerateDevices)return null;
-    const list=await navigator.mediaDevices.enumerateDevices();
-    return new Set(list.filter(d=>d.kind==='audiooutput').map(d=>d.deviceId||d.label||'out'));
-  }catch(e){return null}
-}
-function guardStop(reason){
-  if(!guardOn)return;
-  stopSkim(true);stopStut();
-  let did=false;
-  slots.forEach(s=>{
-    if(s.u&&!s.v.paused){s.v.pause();did=true}
-    if(s.u&&!s.v.muted){s.v.muted=true;s.autoMuted=true;did=true}
-  });
-  syncAmbient(true);syncUI();
-  if(did&&reason)hud(reason);
-}
-function applyGuard(){
-  const b=$('grd');
-  b.classList.toggle('on',guardOn);
-  b.textContent=guardOn?'🛡 حماية: شغّال':'🛡 حماية: طافي';
-}
-$('grd').onclick=()=>{
-  guardOn=!guardOn;
-  store.set('grd',guardOn?1:0);
-  applyGuard();
-  hud(guardOn?'🛡 الإيقاف والكتم التلقائي مفعّل':'تم إيقاف الحماية التلقائية');
-};
-addEventListener('pagehide',()=>guardStop());
-if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener){
-  refreshAudioDevices().then(set=>{if(set)lastAudioIds=set});
-  navigator.mediaDevices.addEventListener('devicechange',async()=>{
-    const now=await refreshAudioDevices();
-    if(!now){if(guardOn)guardStop('🎧 تغيّر الصوت — إيقاف وكتم');return}
-    let removed=false;
-    for(const id of lastAudioIds){if(!now.has(id)){removed=true;break}}
-    if(now.size<lastAudioIds.size||removed)guardStop('🎧 تم فصل السماعة — إيقاف وكتم');
-    lastAudioIds=now;
-  });
+  applyPreset(s);
+
+  return true;
+ }catch{
+  return false;
+ }
 }
 
-/* وضع اليد الواحدة */
-function applyOneHand(){
-  document.body.classList.toggle('one-r',ohMode===1);
-  document.body.classList.toggle('one-l',ohMode===2);
-  const b=$('oh');
-  b.classList.toggle('on',ohMode>0);
-  b.textContent=ohMode===1?'✋ يمين':ohMode===2?'🤚 يسار':'✋ يد وحدة';
-  requestAnimationFrame(syncAllViews);
+function destroyGraph(s){
+ if(!s.graph)return;
+
+ Object.values(s.graph).forEach(n=>{
+  try{n?.disconnect()}catch{}
+ });
+
+ s.graph=null;
 }
-$('oh').onclick=()=>{
-  ohMode=(ohMode+1)%3;
-  store.set('oh',ohMode);
-  applyOneHand();
-  hud(ohMode===1?'✋ وضع اليد اليمنى':ohMode===2?'🤚 وضع اليد اليسرى':'تم إلغاء وضع اليد الواحدة');
+
+const audioPresets={
+ original:[0,0,0],
+ bass:[6,0,0],
+ clear:[-2,3,2],
+ voice:[-4,5,-1],
+ soft:[1,0,-5],
+ night:[-3,2,-3]
 };
 
-/* التصفح السريع التلقائي */
-function getSkimStep(d){return d<120?10:d<600?20:d<1800?30:60}
-function stopSkim(silent){
-  if(!skimOn)return;
-  skimOn=0;clearInterval(skimT);skimT=0;skimSlot=null;skimPlayAt=0;
-  $('skim').classList.remove('on');
-  $('skim').textContent='⚡ تصفح';
-  if(!silent)hud('⏹ توقف التصفح السريع');
+function applyPreset(s){
+ if(!s.graph)return;
+
+ const p=audioPresets[settings.audioPreset]||
+ audioPresets.original;
+
+ const g=s.graph;
+
+ g.bass.gain.value=p[0];
+ g.mid.gain.value=p[1];
+ g.high.gain.value=p[2];
+
+ g.compressor.threshold.value=
+ settings.audioPreset==="night"?-28:-8;
+
+ g.compressor.ratio.value=
+ settings.audioPreset==="night"?8:3;
 }
-$('skim').onclick=()=>{
-  if(skimOn){stopSkim();return}
-  const s=cur();if(!s||!s.u)return hud('شغّل فيديو أول');
-  if(!isFinite(s.v.duration)||s.v.duration<15)return hud('الفيديو قصير للتصفح السريع');
-  stopStut();
-  skimOn=1;skimSlot=s;skimStep=getSkimStep(s.v.duration);skimPlayAt=0;
-  $('skim').classList.add('on');
-  $('skim').textContent='⚡ '+skimStep+'ث';
-  if(s.v.paused)playSlot(s);
-  hud('⚡ تصفح سريع (كل '+skimStep+' ث)');
-  skimT=setInterval(()=>{
-    if(!skimOn||cur()!==skimSlot||!skimSlot.u){stopSkim(true);return}
-    const v=skimSlot.v,d=v.duration||0;
-    if(v.paused){stopSkim(true);return}
-    if(v.seeking||v.readyState<3){skimPlayAt=0;return}
-    if(!skimPlayAt){skimPlayAt=Date.now();return}
-    if(Date.now()-skimPlayAt>=2500){
-      const next=v.currentTime+skimStep;
-      if(next>=d-2){v.currentTime=Math.max(0,d-2);stopSkim(true);hud('⚡ انتهى التصفح السريع');return}
-      v.currentTime=next;skimPlayAt=0;
-      hud('⚡ '+fmt(next));
+
+function getAudioTarget(s){
+ if(!s.u||settings.masterMute||s.userMuted)return 0;
+
+ const selected=settings.pinned&&slots.includes(settings.pinned)?
+ sourceOf(settings.pinned):activeSource();
+
+ if(echo&&s!==echo.main)return 0;
+
+ if(settings.audioMode==="solo"&&s!==selected)return 0;
+
+ let gain=s.volume;
+
+ if(settings.audioMode==="focus"&&s!==selected){
+  gain*=settings.background/100;
+ }
+
+ return clamp(gain,0,1);
+}
+
+function applyAudio(immediate=false){
+ loadedSources().forEach(s=>{
+  const target=getAudioTarget(s);
+
+  if(s.graph&&audioCtx){
+   const now=audioCtx.currentTime;
+   const param=s.graph.gain.gain;
+
+   try{
+    param.cancelScheduledValues(now);
+    param.setValueAtTime(param.value,now);
+
+    if(immediate||settings.masterMute){
+     param.setValueAtTime(target,now);
+    }else{
+     param.linearRampToValueAtTime(
+      target,now+settings.fade
+     );
     }
-  },250);
-};
 
-/* تسجيل PWA والتثبيت */
-if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){
-  navigator.serviceWorker.register('./sw.js').catch(()=>{});
-}
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;$('inst').hidden=false});
-addEventListener('appinstalled',()=>{deferredPrompt=null;$('inst').hidden=true;hud('✓ تم تثبيت Homy')});
-$('inst').onclick=async()=>{
-  if(!deferredPrompt)return;
-  deferredPrompt.prompt();
-  await deferredPrompt.userChoice.catch(()=>{});
-  deferredPrompt=null;$('inst').hidden=true;
-};
+    if(s.graph.pan){
+     let pan=s.pan;
 
-/* استخراج الروابط عبر Cloudflare Worker */
-const isDirectMedia=u=>/\.(mp4|webm|m3u8|mkv|mov|m4v)(\?|$)/i.test(u)||/^https?:\/\/pixeldrain\.com\/api\/file\//i.test(u);
-function getWorker(){
-  let w=DEFAULT_WORKER||store.get('wk','');
-  if(!w){
-    w=prompt('الصق رابط Cloudflare Worker الخاص بك (ينحفظ مرة وحدة):','')||'';
-    w=w.trim().replace(/\/+$/,'');
-    if(/^https?:\/\//i.test(w))store.set('wk',w);else return'';
-  }
-  return w.replace(/\/+$/,'');
-}
-async function resolveUrl(u){
-  if(isDirectMedia(u))return[{url:u,name:''}];
-  const w=getWorker();
-  if(!w)throw Error('تحتاج لصق رابط Cloudflare Worker لاستخراج روابط المواقع');
-  const r=await fetch(w+'/?url='+encodeURIComponent(u));
-  const j=await r.json().catch(()=>({}));
-  if(!r.ok)throw Error(j.error||'فشل استخراج الرابط ('+r.status+')');
-  if(Array.isArray(j.items)&&j.items.length)return j.items.slice(0,MAX).map(x=>({url:x.url,name:x.name||''}));
-  if(!j.url)throw Error(j.error||'ما لقيت رابط فيديو مباشر');
-  return[{url:j.url,name:j.name||''}];
-}
+     if(settings.spatial&&slots.length>1){
+      const a=s.el.getBoundingClientRect();
+      const b=grid.getBoundingClientRect();
 
-/* الواجهة */
-function anyPlaying(){return slots.some(s=>s.u&&!s.v.paused)}
-function allPlaying(){const L=slots.filter(s=>s.u);return L.length>0&&L.every(s=>!s.v.paused)}
-function showCtl(){st.classList.remove('hide');vc.classList.remove('hide');clearTimeout(ctlT);if(anyPlaying())ctlT=setTimeout(()=>{st.classList.add('hide');vc.classList.add('hide')},3000)}
-function toggleCtl(){if(st.classList.contains('hide'))showCtl();else{st.classList.add('hide');vc.classList.add('hide');clearTimeout(ctlT)}}
-function fail(){msg('ما كدرت أشغّل الفيديو. تأكد إن الرابط مباشر أو مدعوم بالـ Worker.')}
+      if(b.width){
+       pan=clamp(
+        ((a.left+a.width/2-b.left)/b.width-.5)*2,
+        -1,1
+       );
+      }
+     }
 
-/* الصوت الذكي ومزامنة التشغيل */
-function applySolo(){
-  if(!soloAudio||slots.length<2)return;
-  slots.forEach((s,i)=>{
-    s.v.muted=(i!==act);
-    if(i===act)s.autoMuted=false;
-  });
-}
-function playSlot(s,allowMuteFallback=true){
-  if(!s||!s.u)return;
-  const p=s.v.play();
-  if(p&&p.catch&&allowMuteFallback){
-    p.catch(()=>{s.v.muted=true;s.autoMuted=true;s.v.play().catch(()=>{});syncUI()});
-  }
-}
-function playAll(){
-  if(soloAudio&&slots.length>1){
-    applySolo();
-    slots.forEach(s=>{if(s.u)playSlot(s,true)});
+     s.graph.pan.pan.setTargetAtTime(
+      pan,now,.05
+     );
+    }
+
+    s.v.volume=1;
+    s.v.muted=settings.masterMute||s.userMuted;
+
+   }catch{
+    s.v.muted=true;
+   }
   }else{
-    const unmutedPlaying=slots.find(s=>s.u&&!s.v.paused&&!s.v.muted);
-    slots.forEach((s,i)=>{
-      if(!s.u)return;
-      if((unmutedPlaying&&s!==unmutedPlaying)||(!unmutedPlaying&&i>0))s.v.muted=true;
-      playSlot(s,true);
+   try{s.v.volume=target}catch{}
+
+   s.v.muted=target<=0;
+  }
+ });
+
+ slots.forEach(s=>{
+  const real=sourceOf(s);
+
+  s.mu.textContent=
+   getAudioTarget(real)>0?"🔊":"🔇";
+ });
+
+ $("unmute").hidden=
+ !settings.masterMute||!loadedSources().length;
+
+ $("solo").classList.toggle(
+  "on",settings.audioMode!=="free"
+ );
+
+ $("solo").textContent=
+ settings.audioMode==="focus"?"🎧 تركيز":
+ settings.audioMode==="free"?"🔊 صوت حر":"🎧 صوت ذكي";
+}
+
+async function unlockAudio(){
+ if(!loadedSources().length)return;
+
+ if(settings.headphones){
+  const ok=confirm(
+   "تأكد أن السماعات متصلة قبل تشغيل الصوت.\n"+
+   "المتصفح قد لا يستطيع التحقق من مخرج الصوت."
+  );
+
+  if(!ok)return;
+ }
+
+ await initAudio();
+
+ loadedSources().forEach(s=>{
+  if(audioEligible(s))buildAudioGraph(s);
+ });
+
+ settings.masterMute=false;
+
+ const s=activeSource();
+
+ if(s)s.userMuted=false;
+
+ applyAudio(true);
+
+ if(s?.v.paused)playSource(s);
+
+ hud("🔊 تم تشغيل الصوت");
+}
+
+function muteAll(){
+ settings.masterMute=true;
+ applyAudio(true);
+
+ hud("🔇 تم كتم الكل");
+}
+
+$("unmute").onclick=unlockAudio;
+
+async function toggleSlotSound(s){
+ s=sourceOf(s);
+
+ if(!s?.u)return;
+
+ if(settings.masterMute){
+  await unlockAudio();
+  return;
+ }
+
+ const audible=getAudioTarget(s)>0;
+
+ if(!audible){
+  s.userMuted=false;
+
+  if(settings.audioMode==="solo"){
+   settings.pinned=s;
+  }
+ }else{
+  s.userMuted=true;
+ }
+
+ applyAudio();
+}
+
+function audioPanel(){
+ openSheet("🎧 استوديو الصوت");
+
+ toggleSetting(
+  "وضع السماعات فقط",
+  settings.headphones,
+  value=>{
+   settings.headphones=value;
+   storage.set("headphones",value);
+
+   if(value)muteAll();
+  }
+ );
+
+ toggleSetting(
+  "الحماية عند مغادرة التطبيق",
+  settings.guard,
+  value=>{
+   settings.guard=value;
+   storage.set("guard",value);
+   updateButtons();
+  }
+ );
+
+ group([
+  {
+   name:"🔇 كتم الكل",
+   on:settings.masterMute,
+   fn:()=>{
+    muteAll();
+    audioPanel();
+   }
+  },
+  {
+   name:"🔊 تشغيل الصوت",
+   fn:async()=>{
+    await unlockAudio();
+    audioPanel();
+   }
+  }
+ ]);
+
+ section("نمط توزيع الصوت");
+
+ group([
+  {
+   name:"صوت ذكي",
+   on:settings.audioMode==="solo",
+   fn:()=>changeAudioMode("solo")
+  },
+  {
+   name:"تركيز",
+   on:settings.audioMode==="focus",
+   fn:()=>changeAudioMode("focus")
+  },
+  {
+   name:"حر",
+   on:settings.audioMode==="free",
+   fn:()=>changeAudioMode("free")
+  }
+ ],3);
+
+ rangeSetting(
+  "صوت الخلفية",0,100,5,
+  settings.background,
+  v=>{
+   settings.background=v;
+   applyAudio();
+  },"%"
+ );
+
+ rangeSetting(
+  "مدة الانتقال",0,1,.05,
+  settings.fade,
+  v=>settings.fade=v,
+  "s"
+ );
+
+ const eligible=loadedSources().some(audioEligible);
+
+ if(eligible){
+  section("المؤثرات الصوتية");
+
+  group([
+   ["original","أصلي"],
+   ["bass","Bass"],
+   ["clear","واضح"],
+   ["voice","أصوات"],
+   ["night","ليلي"],
+   ["soft","ناعم"]
+  ].map(([id,name])=>({
+   name,
+   on:settings.audioPreset===id,
+   fn:async()=>{
+    await initAudio();
+
+    settings.audioPreset=id;
+
+    loadedSources().forEach(s=>{
+     buildAudioGraph(s);
+     applyPreset(s);
     });
+
+    applyAudio(true);
+    audioPanel();
+   }
+  })),3);
+
+  toggleSetting(
+   "الصوت المكاني للشاشات",
+   settings.spatial,
+   async value=>{
+    settings.spatial=value;
+
+    await initAudio();
+
+    loadedSources().forEach(buildAudioGraph);
+    applyAudio();
+   }
+  );
+ }
+
+ loadedSources().forEach(s=>{
+  const i=slots.indexOf(s)+1;
+
+  section("الشاشة "+i);
+
+  rangeSetting(
+   "مستوى الصوت",0,100,1,
+   Math.round(s.volume*100),
+   v=>{
+    s.volume=v/100;
+    applyAudio();
+   },"%"
+  );
+
+  if(audioEligible(s)){
+   rangeSetting(
+    "يمين / يسار",-1,1,.05,
+    s.pan,
+    v=>{
+     s.pan=v;
+     applyAudio();
+    }
+   );
   }
-  showCtl();
-}
-$('unmute').onclick=()=>{
-  slots.forEach(s=>{if(s.autoMuted){s.v.muted=false;s.autoMuted=false}});
-  syncUI();hud('🔊 تم تشغيل الصوت');
-};
-$('solo').onclick=()=>{
-  soloAudio=!soloAudio;
-  if(soloAudio){applySolo();hud('🎧 الصوت يتبع الشاشة المحددة')}
-  else hud('🔊 تحكم حر بكل صوت');
-  syncUI();
-};
-$('sync').onclick=()=>{
-  syncAll=!syncAll;
-  hud(syncAll?'🔗 مزامنة الوقت والسرعة للكل':'ربط الشاشة المحددة فقط');
-  syncUI();
-};
 
-/* الزوم والمرآة ووضع 9:16 وإزالة الحواف لكل شاشة */
-function viewBounds(s){
-  const cw=s.el.clientWidth||1,ch=s.el.clientHeight||1,vw=s.v.videoWidth||16,vh=s.v.videoHeight||9;
-  const cScale=Math.min(cw/vw,ch/vh),fScale=Math.max(cw/vw,ch/vh);
-  const fillRatio=(s.v916||s.fill>0)?(fScale/cScale):1;
-  const cropZoom=(s.fill===2)?(s.cropScale||1.32):1;
-  const total=fillRatio*cropZoom*s.zoom;
-  const rw=vw*cScale*total,rh=vh*cScale*total;
-  return{total,mx:Math.max(0,(rw-cw)/2),my:Math.max(0,(rh-ch)/2)};
-}
-function applyView(s){
-  const b=viewBounds(s);
-  s.panX=Math.max(-b.mx,Math.min(b.mx,s.panX));
-  s.panY=Math.max(-b.my,Math.min(b.my,s.panY));
-  s.lastMx=b.mx;s.lastMy=b.my;
-  s.v.style.transform=`translate(${s.panX}px,${s.panY}px) scale(${b.total*(s.mir?-1:1)},${b.total})`;
-  if(s===cur()){syncUI();syncAmbient()}
-}
-function syncSlotView(s){
-  const b=viewBounds(s);
-  if(s.lastMx>0&&b.mx>0)s.panX=s.panX/s.lastMx*b.mx;
-  if(s.lastMy>0&&b.my>0)s.panY=s.panY/s.lastMy*b.my;
-  applyView(s);
-}
-function syncAllViews(){slots.forEach(syncSlotView)}
+  group([
+   {
+    name:s.userMuted?"🔇 مكتوم":"🔊 مسموح",
+    on:!s.userMuted,
+    fn:()=>{
+     s.userMuted=!s.userMuted;
+     applyAudio();
+     audioPanel();
+    }
+   },
+   {
+    name:"📌 تثبيت الصوت",
+    on:settings.pinned===s,
+    fn:()=>{
+     settings.pinned=settings.pinned===s?null:s;
+     applyAudio();
+     audioPanel();
+    }
+   }
+  ]);
+ });
 
-/* تحديث شريط التحكم */
-function upT(s){
-  if(s!==cur())return;
-  const f=s.v.duration?s.v.currentTime/s.v.duration*100:0;
-  $('cu').textContent=fmt(s.v.currentTime);
-  $('du').textContent=fmt(s.v.duration);
-  $('pg').style.width=f+'%';
-  $('th').style.left=f+'%';
-}
-function upB(s){
-  if(s!==cur())return;
-  $('bf').style.width=(s.v.buffered.length&&s.v.duration)?(s.v.buffered.end(s.v.buffered.length-1)/s.v.duration*100+'%'):'0%';
-}
-function upAB(s){
-  if(s!==cur())return;
-  const mk=(e,t)=>{e.style.display=t==null?'none':'block';if(t!=null&&s.v.duration)e.style.left=t/s.v.duration*100+'%'};
-  mk($('mA'),s.A);mk($('mB'),s.B);
-  $('at').textContent=s.A==null?'بداية المقطع':fmt(s.A);
-  $('bt').textContent=s.B==null?'نهاية المقطع':fmt(s.B);
-  const g=$('seg').style;
-  g.display=s.A!=null&&s.B!=null&&s.v.duration?'block':'none';
-  if(s.A!=null&&s.B!=null&&s.v.duration){g.left=s.A/s.v.duration*100+'%';g.width=(s.B-s.A)/s.v.duration*100+'%'}
-  $('ba').classList.toggle('on',s.A!=null);
-  $('bb').classList.toggle('on',s.B!=null);
-}
-function syncUI(){
-  const s=cur();if(!s)return;
-  $('tt').textContent=s.n||'';
-  const sp=s.rate||1;
-  $('spr').value=sp;
-  $('spr').style.setProperty('--sp',((sp-.25)/3.75*100)+'%');
-  $('spv').textContent=sp+'x';
-  const zb=$('zm');
-  zb.classList.toggle('on',s.zoom>1);
-  zb.innerHTML=s.zoom>1?(Math.round(s.zoom*10)/10)+'x':ZI;
-  $('ar').classList.toggle('on',!!s.v916);
-  $('mi').classList.toggle('on',!!s.mir);
-  const fb=$('fillBtn');
-  fb.classList.toggle('on',s.fill===1);
-  fb.classList.toggle('crop',s.fill===2);
-  fb.textContent=s.fill===1?'⬛ ملء':s.fill===2?'⬛ قصّ ذكي':'⬛ بلا حواف';
-  vc.classList.toggle('v916',slots.length===1&&!!s.v916);
-  upT(s);upB(s);upAB(s);
-  $('mbar').hidden=slots.length<2;
-  $('allpp').textContent=allPlaying()?'⏸ الكل':'▶ تشغيل الكل';
-  $('solo').classList.toggle('on',soloAudio);
-  $('sync').classList.toggle('on',syncAll);
-  $('unmute').hidden=!slots.some(x=>x.u&&x.autoMuted&&x.v.muted);
-}
-function updateLayout(){
-  const m=slots.length>1?mode:0;
-  grid.dataset.n=slots.length;
-  grid.dataset.m=m;
-  vc.classList.toggle('multi',slots.length>1);
-  vc.classList.toggle('m3',slots.length>1&&m===3);
-  $('add').disabled=slots.length>=MAX;
-  let fi=0;
-  slots.forEach((s,i)=>{
-    const on=i===act;
-    s.el.classList.toggle('on',on);
-    s.num.textContent=i+1;
-    if(!on)s.el.style.setProperty('--fi',fi++);
-  });
-  document.querySelectorAll('#lays button').forEach(b=>b.classList.toggle('on',+b.dataset.m===mode));
-  syncUI();
-  requestAnimationFrame(syncAllViews);
-}
-function sel(idx,fromUser=false){
-  if(idx<0||idx>=slots.length)return;
-  if(skimSlot&&slots[idx]!==skimSlot)stopSkim(true);
-  if(stut&&slots[idx]!==stut.s)stopStut();
-  act=idx;
-  if(fromUser&&soloAudio&&slots.length>1)applySolo();
-  updateLayout();
-  syncAmbient(true);
-  try{if(cur().n)navigator.mediaSession.metadata=new MediaMetadata({title:cur().n})}catch(e){}
+ note(
+  "الصوت يبدأ مكتوماً. كشف السماعات ومعالجة الصوت "+
+  "يعتمدان على الجهاز وسياسات مصدر الفيديو."
+ );
 }
 
-document.querySelectorAll('#lays button').forEach(b=>b.onclick=()=>{
-  mode=+b.dataset.m;
-  updateLayout();
+function changeAudioMode(mode){
+ settings.audioMode=mode;
+ settings.pinned=null;
+ applyAudio();
+ audioPanel();
+}
+
+function guardStop(reason=""){
+ stopSkim();
+ stopPulse();
+
+ loadedSources().forEach(s=>{
+  s.v.pause();
+ });
+
+ settings.masterMute=true;
+
+ applyAudio(true);
+ syncUI();
+
+ if(reason)hud(reason);
+}
+
+async function audioDevices(){
+ try{
+  if(!navigator.mediaDevices?.enumerateDevices){
+   return null;
+  }
+
+  const list=await navigator.mediaDevices.enumerateDevices();
+
+  return new Set(
+   list.filter(d=>d.kind==="audiooutput")
+    .map(d=>d.deviceId||d.label)
+    .filter(Boolean)
+  );
+ }catch{
+  return null;
+ }
+}
+
+audioDevices().then(ids=>{
+ audioOutputIds=ids;
 });
 
-/* إنشاء وإدارة شاشات الفيديو */
-function makeSlot(){
-  const el=document.createElement('div');el.className='cell';
-  el.innerHTML=`<video playsinline referrerpolicy="no-referrer"></video>
-    <div class="c-ph">${PH}<span>الصق رابط الفيديو أو اختر ملف</span></div>
-    <div class="t-dot" hidden></div>
-    <div class="c-spn"></div>
-    <div class="c-gs"></div>
-    <button class="c-pp" aria-label="تشغيل أو إيقاف" hidden></button>
-    <div class="c-bar"><span class="c-num"></span><div class="c-acts"><button type="button" class="c-mu" aria-label="صوت">🔊</button><button type="button" class="c-cl" aria-label="إغلاق">✕</button></div></div>`;
-  const s={
-    el,v:el.querySelector('video'),ph:el.querySelector('.c-ph'),dot:el.querySelector('.t-dot'),spn:el.querySelector('.c-spn'),
-    gs:el.querySelector('.c-gs'),pp:el.querySelector('.c-pp'),num:el.querySelector('.c-num'),
-    mu:el.querySelector('.c-mu'),cl:el.querySelector('.c-cl'),
-    u:'',n:'',hls:null,A:null,B:null,br:1,rate:1,zoom:1,v916:0,fill:0,cropScale:1,mir:0,panX:0,panY:0,txPanX:0,txPanY:0,lastMx:0,lastMy:0,
-    saveT:0,spT:0,swap:0,loading:0,autoMuted:false,track:null
-  };
-  s.pp.innerHTML=I.play;
-  s.pp.onclick=e=>{
-    e.stopPropagation();
-    sel(slots.indexOf(s),true);
-    if(s.autoMuted&&s.v.muted){s.v.muted=false;s.autoMuted=false;syncUI();hud('🔊 تم تشغيل الصوت');if(s.u&&s.v.paused)playSlot(s);return}
-    if(s.u){if(s.v.paused)playSlot(s);else{stopSkim(true);stopStut();s.v.pause()}}
-  };
-  s.mu.onclick=e=>{
-    e.stopPropagation();
-    s.v.muted=!s.v.muted;s.autoMuted=false;
-    if(!s.v.muted&&soloAudio&&slots.length>1)soloAudio=false;
-    s.mu.textContent=s.v.muted?'🔇':'🔊';
-    syncUI();
-  };
-  s.cl.onclick=e=>{e.stopPropagation();removeSlot(slots.indexOf(s))};
+navigator.mediaDevices?.addEventListener?.(
+ "devicechange",async()=>{
+  const previous=audioOutputIds;
+  const current=await audioDevices();
 
-  const v=s.v;
-  v.onplay=()=>{s.pp.innerHTML=I.pause;$('allpp').textContent=allPlaying()?'⏸ الكل':'▶ تشغيل الكل';showCtl();if(s===cur())syncAmbient(true);refreshAudioDevices().then(set=>{if(set&&set.size)lastAudioIds=set})};
-  v.onpause=()=>{s.pp.innerHTML=I.play;$('allpp').textContent=allPlaying()?'⏸ الكل':'▶ تشغيل الكل';if(s===skimSlot)stopSkim(true);if(stut&&s===stut.s)stopStut();if(s===cur())syncAmbient(true);showCtl()};
-  v.onwaiting=()=>{clearTimeout(s.spT);s.spT=setTimeout(()=>s.spn.classList.add('on'),500)};
-  v.onplaying=v.oncanplay=()=>{clearTimeout(s.spT);s.spn.classList.remove('on');if(s===cur())syncAmbient()};
-  v.onseeked=()=>{clearTimeout(s.spT);s.spn.classList.remove('on');if(s===cur())syncAmbient(true)};
-  v.onerror=()=>{if(s.u){s.spn.classList.remove('on');fail()}};
-  v.onloadedmetadata=()=>{
-    if(s.fill===2)s.cropScale=detectBlackBars(s);
-    syncSlotView(s);upT(s);upAB(s);if(s===cur())syncAmbient(true);
-    if(!s.u||isBlob(s.u))return;
-    const p=store.get(pk(s.u),0);
-    if(p>5&&p<v.duration-5){v.currentTime=p;if(s===cur())hud('كمّلنا من '+fmt(p))}
-  };
-  v.ontimeupdate=()=>{
-    upT(s);
-    const n=Date.now();
-    if(s.u&&!isBlob(s.u)&&n-s.saveT>3000){s.saveT=n;store.set(pk(s.u),v.currentTime)}
-  };
-  v.onprogress=()=>upB(s);
-  v.onvolumechange=()=>{s.mu.textContent=(v.muted||v.volume===0)?'🔇':'🔊';if(!v.muted)s.autoMuted=false;syncUI()};
+  audioOutputIds=current;
 
-  bindGestures(s);
-  grid.appendChild(el);
-  slots.push(s);
-  return s;
+  if(!settings.headphones&&!settings.guard)return;
+
+  const removed=previous&&current&&
+   [...previous].some(id=>!current.has(id));
+
+  if(removed||settings.headphones){
+   guardStop("🎧 تغيّر جهاز الصوت — تم الكتم");
+  }
+ }
+);
+
+document.addEventListener("visibilitychange",()=>{
+ if(document.hidden&&settings.guard){
+  guardStop();
+ }
+});
+
+window.addEventListener("pagehide",()=>{
+ if(settings.guard)guardStop();
+});
+
+/* =========================================================
+   إنشاء الفيديوهات
+========================================================= */
+
+function makeVideo(){
+ const v=document.createElement("video");
+
+ v.playsInline=true;
+ v.muted=true;
+ v.preload="metadata";
+ v.setAttribute("playsinline","");
+ v.setAttribute("referrerpolicy","no-referrer");
+ v.disablePictureInPicture=false;
+
+ return v;
+}
+
+function createSlot(master=null){
+ if(slots.length>=MAX)return null;
+
+ const el=document.createElement("div");
+ el.className="cell";
+
+ const media=master?
+  document.createElement("canvas"):makeVideo();
+
+ if(master)media.className="cropCanvas";
+
+ el.append(media);
+
+ const ph=document.createElement("div");
+ ph.className="c-ph";
+ ph.innerHTML="<b>▮▮▮▮▮</b><span>الصق رابط الفيديو أو اختر ملف</span>";
+
+ const gs=document.createElement("div");
+ gs.className="c-gs";
+
+ const spin=document.createElement("div");
+ spin.className="c-spin";
+ spin.hidden=true;
+
+ const pp=document.createElement("button");
+ pp.className="c-pp";
+ pp.textContent="▶";
+ pp.hidden=true;
+
+ const mask=document.createElement("div");
+ mask.className="mask";
+ mask.hidden=true;
+
+ const top=document.createElement("div");
+ top.className="c-bar";
+
+ top.innerHTML=`
+ <button class="c-num"></button>
+ <div class="acts">
+  <button class="c-mu">🔇</button>
+  <button class="c-cl">✕</button>
+ </div>`;
+
+ el.append(ph,mask,gs,spin,pp,top);
+
+ const s={
+  el,
+  master,
+  media,
+  v:master?master.v:media,
+  u:master?master.u:"",
+  name:"",
+  ph,gs,spin,pp,mask,
+  num:top.querySelector(".c-num"),
+  mu:top.querySelector(".c-mu"),
+  cl:top.querySelector(".c-cl"),
+  hls:null,
+  graph:null,
+  corsOK:false,
+  userMuted:false,
+  volume:1,
+  pan:0,
+  rate:1,
+  zoom:1,
+  x:0,y:0,
+  mirror:false,
+  vertical:false,
+  fill:0,
+  cropScale:1,
+  brightness:1,
+  A:null,B:null,
+  presets:[],
+  focus:null,
+  version:0,
+  smoothTimer:0,
+  spinnerTimer:0,
+  lastFrame:-1
+ };
+
+ if(master){
+  ph.hidden=true;
+  pp.hidden=false;
+ }
+
+ grid.append(el);
+ slots.push(s);
+
+ if(!master)bindVideoEvents(s);
+
+ pp.onclick=e=>{
+  e.stopPropagation();
+  selectSlot(slots.indexOf(s));
+  togglePlayback(s);
+ };
+
+ s.mu.onclick=e=>{
+  e.stopPropagation();
+  toggleSlotSound(s);
+ };
+
+ s.cl.onclick=e=>{
+  e.stopPropagation();
+  removeSlot(slots.indexOf(s));
+ };
+
+ s.num.onclick=e=>{
+  e.stopPropagation();
+
+  const i=slots.indexOf(s);
+
+  if(i===act&&slots.length>1){
+   mode=mode===1?0:1;
+   split=mode===1?70:50;
+   updateLayout();
+  }else{
+   selectSlot(i);
+  }
+ };
+
+ bindGestures(s);
+
+ return s;
+}
+
+function bindVideoEvents(s){
+ const v=s.v;
+
+ v.onloadedmetadata=()=>{
+  if(v!==s.v)return;
+
+  applyView(s);
+
+  try{v.playbackRate=s.rate}catch{}
+
+  syncUI();
+ };
+
+ v.onloadeddata=()=>{
+  if(v!==s.v)return;
+
+  s.spin.hidden=true;
+
+  if(s.fill===2){
+   s.cropScale=detectBars(s);
+   applyView(s);
+  }
+
+  syncUI();
+ };
+
+ v.onplay=()=>{
+  if(v!==s.v)return;
+
+  syncPlaybackButtons();
+  showControls();
+ };
+
+ v.onpause=()=>{
+  if(v!==s.v)return;
+
+  syncPlaybackButtons();
+
+  if(s===skim?.s)stopSkim();
+
+  showControls();
+ };
+
+ v.onwaiting=()=>{
+  clearTimeout(s.spinnerTimer);
+
+  s.spinnerTimer=setTimeout(()=>{
+   if(v===s.v)s.spin.hidden=false;
+  },450);
+ };
+
+ v.onplaying=v.oncanplay=v.onseeked=()=>{
+  clearTimeout(s.spinnerTimer);
+
+  if(v===s.v)s.spin.hidden=true;
+ };
+
+ v.onprogress=()=>updateTime();
+
+ v.ontimeupdate=()=>updateTime();
+
+ v.onended=()=>{
+  if(s.A!=null&&s.B!=null){
+   v.currentTime=s.A;
+   playSource(s);
+  }
+
+  syncPlaybackButtons();
+ };
+
+ v.onerror=()=>{
+  if(v!==s.v||!s.u)return;
+
+  clearTimeout(s.spinnerTimer);
+  s.spin.hidden=true;
+
+  if(s.corsAttempt&&!s.corsOK){
+   retryWithoutCors(s);
+   return;
+  }
+
+  message(
+   "تعذر تشغيل أحد الفيديوهات. تحقق من الرابط أو صيغة الملف."
+  );
+ };
+}
+
+function syncPlaybackButtons(){
+ slots.forEach(s=>{
+  const v=sourceOf(s).v;
+
+  s.pp.textContent=v.paused?"▶":"Ⅱ";
+ });
+
+ $("allpp").textContent=
+ allPlaying()?"Ⅱ إيقاف الكل":"▶ تشغيل الكل";
+}
+
+async function playSource(s){
+ s=sourceOf(s);
+
+ if(!s?.u)return;
+
+ try{
+  await s.v.play();
+ }catch(e){
+  if(e.name==="AbortError")return;
+
+  if(e.name==="NotAllowedError"){
+   s.v.muted=true;
+   settings.masterMute=true;
+
+   try{
+    await s.v.play();
+   }catch{
+    hud("اضغط تشغيل لبدء الفيديو");
+   }
+
+   applyAudio(true);
+  }
+ }
+}
+
+function togglePlayback(s=cur()){
+ const real=sourceOf(s);
+
+ if(!real?.u)return;
+
+ if(echo&&echo.list.includes(real)){
+  const playing=!echo.main.v.paused;
+
+  echo.list.forEach(x=>{
+   if(playing)x.v.pause();
+   else playSource(x);
+  });
+
+ }else if(real.v.paused){
+  playSource(real);
+ }else{
+  stopPulse();
+  real.v.pause();
+ }
+
+ showControls();
+}
+
+function freeLocalURL(url){
+ if(!url?.startsWith("blob:"))return;
+ if(!localFiles.has(url))return;
+
+ if(slots.some(s=>s.u===url))return;
+
+ URL.revokeObjectURL(url);
+ localFiles.delete(url);
+}
+
+function disposeMedia(s){
+ clearTimeout(s.spinnerTimer);
+
+ if(s.hls){
+  s.hls.destroy();
+  s.hls=null;
+ }
+
+ destroyGraph(s);
+
+ if(!s.master&&s.v){
+  s.v.pause();
+
+  s.v.onplay=null;
+  s.v.onpause=null;
+  s.v.onerror=null;
+  s.v.onloadedmetadata=null;
+  s.v.onloadeddata=null;
+
+  s.v.removeAttribute("src");
+  s.v.load();
+ }
 }
 
 function removeSlot(idx){
-  if(slots.length<=1||idx<0||idx>=slots.length)return;
-  const s=slots[idx];
-  stopTrack(s);
-  if(s===skimSlot)stopSkim(true);
-  if(stut&&s===stut.s)stopStut();
-  if(s.hls){s.hls.destroy();s.hls=null}
-  s.v.pause();s.v.removeAttribute('src');s.v.load();
+ if(idx<0||idx>=slots.length||slots.length===1)return;
+
+ const s=slots[idx];
+
+ if(slots.some(x=>x.master===s)){
+  hud("أغلق الكادرات التابعة أولاً");
+  return;
+ }
+
+ if(echo?.list.includes(s))echo=null;
+
+ if(director?.s===s)stopDirector();
+ if(ramp?.s===s)stopRamp();
+
+ if(settings.pinned===s)settings.pinned=null;
+
+ const old=s.u;
+
+ disposeMedia(s);
+
+ s.el.remove();
+ slots.splice(idx,1);
+
+ if(idx<act)act--;
+
+ act=clamp(act,0,slots.length-1);
+
+ freeLocalURL(old);
+
+ updateLayout();
+}
+
+function clearAll(){
+ stopPulse();
+ stopSkim();
+ stopDirector();
+ stopRamp();
+
+ echo=null;
+
+ const old=slots.map(s=>s.u);
+
+ slots.forEach(s=>{
+  disposeMedia(s);
   s.el.remove();
-  slots.splice(idx,1);
-  if(act>=slots.length)act=slots.length-1;
-  else if(idx<act)act--;
-  if(soloAudio&&slots.length>1)applySolo();
-  updateLayout();syncAmbient(true);
+ });
+
+ slots=[];
+ act=0;
+ mode=0;
+ split=50;
+
+ settings.pinned=null;
+ settings.masterMute=true;
+
+ old.forEach(freeLocalURL);
+
+ $("freeze").hidden=true;
 }
 
-function loadSlot(s,u,muteIt=false,customName=''){
-  stopTrack(s);
-  if(s===skimSlot)stopSkim(true);
-  if(stut&&s===stut.s)stopStut();
-  if(s.hls){s.hls.destroy();s.hls=null}
-  s.u=u;s.n=customName||nm(u);s.A=s.B=null;s.zoom=1;s.panX=0;s.panY=0;s.txPanX=0;s.txPanY=0;s.cropScale=1;s.autoMuted=false;
-  s.v.muted=!!muteIt;
-  s.ph.hidden=true;s.pp.hidden=false;msg('');
-  if(/\.m3u8(\?|$)/i.test(u)&&!s.v.canPlayType('application/vnd.apple.mpegurl')&&window.Hls&&Hls.isSupported()){
-    s.hls=new Hls();s.hls.loadSource(u);s.hls.attachMedia(s.v);s.hls.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal)fail()});
-  }else s.v.src=u;
-  s.v.playbackRate=s.rate||1;
-  playSlot(s);
-  applyView(s);showCtl();
-  if(s===cur())syncAmbient(true);
+function replaceMediaElement(s){
+ const old=s.media;
+ const v=makeVideo();
+
+ old.replaceWith(v);
+
+ s.v=v;
+ s.media=v;
+ s.master=null;
+
+ bindVideoEvents(s);
 }
 
-/* أزرار التشغيل والإضافة */
-function parseLinks(){return $('ur').value.split(/\s+/).filter(u=>/^https?:\/\//i.test(u))}
-async function resolveList(urls){
-  if(urls.some(u=>!isDirectMedia(u)))hud('جاري استخراج الرابط…');
-  $('go').disabled=true;$('add').disabled=true;msg('');
-  try{
-    const res=await Promise.all(urls.map(resolveUrl));
-    return res.flat().slice(0,MAX);
-  }catch(e){
-    msg(e.message||'تعذّر استخراج الرابط');
-    return null;
-  }finally{
-    $('go').disabled=false;$('add').disabled=slots.length>=MAX;
-  }
+function isHLS(url){
+ return /\.m3u8(?:[?#]|$)/i.test(url);
 }
 
-$('go').onclick=async()=>{
-  const raw=parseLinks();
-  if(!raw.length)return msg('الصق رابط يبدأ بـ http أو https');
-  const resolved=await resolveList(raw.slice(0,MAX));
-  if(!resolved||!resolved.length)return;
-  if(resolved.length===1){
-    const otherUnmuted=slots.some(x=>x!==cur()&&x.u&&!x.v.paused&&!x.v.muted);
-    loadSlot(cur(),resolved[0].url,soloAudio?slots.length>1&&act!==0&&otherUnmuted:otherUnmuted,resolved[0].name);
-    sel(act,true);
+function getHLS(){
+ if(window.Hls)return Promise.resolve(window.Hls);
+
+ if(hlsPromise)return hlsPromise;
+
+ hlsPromise=new Promise((resolve,reject)=>{
+  const script=document.createElement("script");
+
+  script.src=
+   "https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.17/hls.min.js";
+
+  script.onload=()=>resolve(window.Hls);
+
+  script.onerror=()=>{
+   hlsPromise=null;
+   reject(Error("تعذر تحميل مشغل HLS"));
+  };
+
+  document.head.append(script);
+ });
+
+ return hlsPromise;
+}
+
+async function loadSlot(s,url,name=""){
+ if(!s||!url)return;
+
+ if(s.master){
+  message("اختر الشاشة الأصلية لتغيير الفيديو.");
+  return;
+ }
+
+ if(slots.some(x=>x.master===s)){
+  const copies=slots.filter(x=>x.master===s);
+
+  copies.forEach(x=>removeSlot(slots.indexOf(x)));
+ }
+
+ if(echo)echo=null;
+
+ if(director?.s===s)stopDirector();
+ if(ramp?.s===s)stopRamp();
+
+ const old=s.u;
+
+ s.version++;
+ const version=s.version;
+
+ disposeMedia(s);
+ replaceMediaElement(s);
+
+ s.u=url;
+ s.name=name;
+ s.A=null;
+ s.B=null;
+ s.zoom=1;
+ s.x=0;
+ s.y=0;
+ s.focus=null;
+ s.mask.hidden=true;
+ s.presets=[];
+ s.cropScale=1;
+ s.userMuted=false;
+ s.corsOK=false;
+ s.corsAttempt=false;
+
+ s.ph.hidden=true;
+ s.pp.hidden=false;
+ s.spin.hidden=false;
+
+ s.v.muted=true;
+
+ settings.masterMute=true;
+
+ freeLocalURL(old);
+
+ message();
+
+ try{
+  if(isHLS(url)&&
+   !s.v.canPlayType("application/vnd.apple.mpegurl")){
+
+   const Hls=await getHLS();
+
+   if(s.version!==version||!slots.includes(s))return;
+
+   if(!Hls?.isSupported()){
+    throw Error("HLS غير مدعوم بهذا المتصفح");
+   }
+
+   s.hls=new Hls({
+    maxBufferLength:30,
+    backBufferLength:20
+   });
+
+   s.hls.loadSource(url);
+   s.hls.attachMedia(s.v);
+
+   s.hls.on(Hls.Events.ERROR,(event,data)=>{
+    if(data.fatal){
+     s.spin.hidden=true;
+     message("تعذر تشغيل بث HLS.");
+    }
+   });
+
+   s.corsOK=true;
+
   }else{
-    while(slots.length>resolved.length)removeSlot(slots.length-1);
-    while(slots.length<resolved.length)makeSlot();
-    resolved.forEach((it,i)=>loadSlot(slots[i],it.url,i>0,it.name));
-    sel(0,true);
+   let remote=false;
+
+   try{
+    remote=!url.startsWith("blob:")&&
+     new URL(url).origin!==location.origin;
+   }catch{}
+
+   if(remote&&!isHLS(url)){
+    s.corsAttempt=true;
+    s.v.crossOrigin="anonymous";
+
+    s.v.addEventListener("loadedmetadata",()=>{
+     if(s.version===version&&s.corsAttempt){
+      s.corsOK=true;
+     }
+    },{once:true});
+   }
+
+   s.v.src=url;
   }
-  $('ur').value='';
+
+  s.v.playbackRate=s.rate;
+
+  applyView(s);
+  applyAudio(true);
+  playSource(s);
+
+ }catch(error){
+  s.spin.hidden=true;
+  message(error.message);
+ }
+
+ syncUI();
+ showControls();
+}
+
+function retryWithoutCors(s){
+ if(!s.corsAttempt)return;
+
+ s.corsAttempt=false;
+ s.corsOK=false;
+
+ const url=s.u;
+
+ disposeMedia(s);
+ replaceMediaElement(s);
+
+ s.v.muted=true;
+ s.v.src=url;
+ s.v.playbackRate=s.rate;
+
+ applyView(s);
+ playSource(s);
+ applyAudio(true);
+}
+
+/* =========================================================
+   الروابط وملفات الجهاز
+========================================================= */
+
+const directMedia=url=>
+ /\.(mp4|webm|m3u8|mkv|mov|m4v|ogg|ogv)(?:[?#]|$)/i.test(url)||
+ /^https?:\/\/pixeldrain\.com\/api\/file\//i.test(url);
+
+function validURL(url){
+ try{
+  const parsed=new URL(url);
+
+  return ["http:","https:"].includes(parsed.protocol);
+ }catch{
+  return false;
+ }
+}
+
+async function resolveURL(url){
+ if(directMedia(url))return [{url,name:""}];
+
+ const response=await fetch(
+  WORKER+"/?url="+encodeURIComponent(url),
+  {referrerPolicy:"no-referrer"}
+ );
+
+ const data=await response.json();
+
+ if(!response.ok){
+  throw Error(data.error||"تعذر استخراج الفيديو");
+ }
+
+ const items=Array.isArray(data.items)?
+ data.items:[data];
+
+ return items.filter(x=>validURL(x.url))
+ .map(x=>({
+  url:x.url,
+  name:x.name||""
+ }));
+}
+
+async function loadLinks(add=false){
+ if(loading)return;
+
+ const raw=$("ur").value.trim()
+  .split(/\s+/)
+  .filter(validURL)
+  .slice(0,MAX);
+
+ if(!raw.length){
+  if(add&&slots.length<MAX){
+   createSlot();
+   selectSlot(slots.length-1);
+   $("ur").focus();
+   hud("الصق رابط الشاشة الجديدة");
+  }else{
+   message("الصق رابط يبدأ بـ http أو https");
+  }
+
+  return;
+ }
+
+ if(raw.some(url=>!directMedia(url))){
+  const ok=confirm(
+   "هذا الرابط يحتاج خدمة استخراج خارجية.\n"+
+   "سيتم إرسال الرابط إلى Cloudflare Worker الخاص بالمشغل."
+  );
+
+  if(!ok)return;
+ }
+
+ loading=true;
+ const gen=++loadGeneration;
+
+ $("go").disabled=true;
+ $("add").disabled=true;
+
+ message();
+
+ try{
+  const resolved=(await Promise.all(
+   raw.map(resolveURL)
+  )).flat().slice(0,MAX);
+
+  if(gen!==loadGeneration)return;
+
+  if(!resolved.length){
+   throw Error("لم يتم العثور على فيديو مباشر");
+  }
+
+  if(add){
+   let last=null;
+
+   for(const item of resolved){
+    let target=slots.find(s=>!s.u&&!s.master);
+
+    if(!target&&slots.length<MAX){
+     target=createSlot();
+    }
+
+    if(!target)break;
+
+    loadSlot(target,item.url,item.name);
+
+    last=target;
+   }
+
+   if(last)selectSlot(slots.indexOf(last));
+
+  }else if(resolved.length===1){
+   const target=activeSource();
+
+   loadSlot(target,resolved[0].url,resolved[0].name);
+   selectSlot(slots.indexOf(target));
+
+  }else{
+   clearAll();
+
+   resolved.forEach(item=>{
+    const s=createSlot();
+    loadSlot(s,item.url,item.name);
+   });
+
+   selectSlot(0);
+  }
+
+  $("ur").value="";
+
+ }catch(error){
+  message(error.message||"تعذر تحميل الرابط");
+ }finally{
+  loading=false;
+  $("go").disabled=false;
+  updateLayout();
+ }
+}
+
+$("go").onclick=()=>loadLinks(false);
+
+$("ur").onkeydown=e=>{
+ if(e.key==="Enter"&&!e.shiftKey){
+  e.preventDefault();
+  loadLinks(false);
+ }
 };
 
-$('add').onclick=async()=>{
-  if(slots.length>=MAX)return hud('الحد الأقصى 4 فيديوهات');
-  const raw=parseLinks();
-  if(!raw.length){
-    makeSlot();
-    sel(slots.length-1,false);
-    $('ur').focus();
-    return hud('شاشة '+slots.length+' — الصق الرابط واضغط تشغيل');
-  }
-  const room=MAX-slots.length;
-  const resolved=await resolveList(raw.slice(0,room));
-  if(!resolved||!resolved.length)return;
-  let target=cur();
-  resolved.slice(0,room).forEach(it=>{
-    const hasAudio=slots.some(x=>x.u&&!x.v.paused&&!x.v.muted);
-    if(!target.u){loadSlot(target,it.url,hasAudio,it.name)}
-    else{target=makeSlot();loadSlot(target,it.url,hasAudio,it.name)}
+$("fi").onchange=e=>{
+ const files=[...e.target.files]
+  .filter(f=>f.type.startsWith("video/")||
+   /\.(mp4|webm|mkv|mov|m4v|ogv)$/i.test(f.name))
+  .slice(0,MAX);
+
+ if(!files.length)return;
+
+ loadGeneration++;
+
+ if(files.length===1){
+  const url=URL.createObjectURL(files[0]);
+
+  localFiles.add(url);
+
+  const target=activeSource();
+
+  loadSlot(target,url,files[0].name);
+  selectSlot(slots.indexOf(target));
+
+ }else{
+  clearAll();
+
+  files.forEach(file=>{
+   const url=URL.createObjectURL(file);
+
+   localFiles.add(url);
+
+   loadSlot(createSlot(),url,file.name);
   });
-  sel(slots.indexOf(target),true);
-  $('ur').value='';
+
+  selectSlot(0);
+ }
+
+ e.target.value="";
 };
 
-$('allpp').onclick=()=>{
-  if(allPlaying()){
-    stopSkim(true);stopStut();
-    slots.forEach(s=>{if(s.u)s.v.pause()});
+/* =========================================================
+   الكادر والتكبير والمرآة
+========================================================= */
+
+function bounds(s){
+ const v=sourceOf(s).v;
+
+ const cw=s.el.clientWidth||1;
+ const ch=s.el.clientHeight||1;
+
+ const vw=v.videoWidth||16;
+ const vh=v.videoHeight||9;
+
+ const contain=Math.min(cw/vw,ch/vh);
+ const cover=Math.max(cw/vw,ch/vh);
+
+ const fill=(s.vertical||s.fill>0)?
+  cover/contain:1;
+
+ const extra=s.fill===2?s.cropScale:1;
+
+ const total=fill*extra*s.zoom;
+
+ const width=vw*contain*total;
+ const height=vh*contain*total;
+
+ return {
+  cw,ch,vw,vh,total,width,height,
+  mx:Math.max(0,(width-cw)/2),
+  my:Math.max(0,(height-ch)/2)
+ };
+}
+
+function applyView(s,smooth=false){
+ if(!s)return;
+
+ const b=bounds(s);
+
+ s.zoom=clamp(s.zoom,1,5);
+
+ s.x=clamp(s.x,-b.mx,b.mx);
+ s.y=clamp(s.y,-b.my,b.my);
+
+ s.el.classList.toggle("smooth",smooth);
+
+ clearTimeout(s.smoothTimer);
+
+ if(smooth){
+  s.smoothTimer=setTimeout(()=>{
+   s.el.classList.remove("smooth");
+  },760);
+ }
+
+ s.media.style.transform=
+  `translate(${s.x}px,${s.y}px) `+
+  `scale(${b.total*(s.mirror?-1:1)},${b.total})`;
+
+ s.media.style.filter=
+  `brightness(${s.brightness})`;
+
+ renderMask(s);
+
+ if(s===cur())updateViewButtons();
+}
+
+function applyAllViews(){
+ slots.forEach(s=>applyView(s));
+}
+
+function zoomAt(s,value,clientX,clientY,smooth=true){
+ const rect=s.el.getBoundingClientRect();
+
+ const old=s.zoom;
+
+ const x=clientX==null?0:
+  clientX-rect.left-rect.width/2;
+
+ const y=clientY==null?0:
+  clientY-rect.top-rect.height/2;
+
+ s.zoom=clamp(value,1,5);
+
+ const ratio=s.zoom/old;
+
+ s.x=x-(x-s.x)*ratio;
+ s.y=y-(y-s.y)*ratio;
+
+ if(s.zoom===1&&!s.fill&&!s.vertical){
+  s.x=0;
+  s.y=0;
+ }
+
+ applyView(s,smooth);
+
+ hud("🔍 "+Number(s.zoom.toFixed(2))+"x");
+}
+
+function cycleZoom(){
+ const s=cur();
+
+ const list=[1,1.5,2,2.5,3,4,5];
+
+ const next=list.find(v=>v>s.zoom+.05)||1;
+
+ zoomAt(s,next);
+}
+
+function updateViewButtons(){
+ const s=cur();
+
+ if(!s)return;
+
+ $("zm").textContent=
+  s.zoom>1?Number(s.zoom.toFixed(1))+"x":"🔍";
+
+ $("zm").classList.toggle("on",s.zoom>1);
+
+ $("mi").classList.toggle("on",s.mirror);
+ $("ar").classList.toggle("on",s.vertical);
+
+ $("fillBtn").classList.toggle("on",s.fill>0);
+ $("fillBtn").classList.toggle("crop",s.fill===2);
+
+ $("fillBtn").textContent=
+  s.fill===2?"⬛ قص ذكي":
+  s.fill===1?"⬛ ملء":"⬛ بلا حواف";
+}
+
+$("mi").onclick=()=>{
+ const s=cur();
+
+ s.mirror=!s.mirror;
+
+ applyView(s,true);
+
+ hud(s.mirror?"↔ مرآة":"الوضع الطبيعي");
+};
+
+$("ar").onclick=()=>{
+ const s=cur();
+
+ s.vertical=!s.vertical;
+ s.x=0;
+ s.y=0;
+
+ updateLayout();
+
+ hud(s.vertical?"📱 9:16":"الوضع العادي");
+};
+
+function detectBars(s){
+ const v=sourceOf(s).v;
+
+ if(v.readyState<2)return 1;
+
+ try{
+  const c=document.createElement("canvas");
+
+  c.width=120;
+  c.height=clamp(
+   Math.round(120*v.videoHeight/v.videoWidth),
+   40,240
+  );
+
+  const ctx=c.getContext("2d",{
+   willReadFrequently:true
+  });
+
+  ctx.drawImage(v,0,0,c.width,c.height);
+
+  const d=ctx.getImageData(
+   0,0,c.width,c.height
+  ).data;
+
+  const W=c.width;
+  const H=c.height;
+
+  function darkRow(y){
+   let sum=0,n=0;
+
+   for(let x=3;x<W-3;x+=3){
+    const i=(y*W+x)*4;
+
+    sum+=d[i]+d[i+1]+d[i+2];
+    n++;
+   }
+
+   return sum/(n*3)<17;
+  }
+
+  function darkCol(x){
+   let sum=0,n=0;
+
+   for(let y=3;y<H-3;y+=3){
+    const i=(y*W+x)*4;
+
+    sum+=d[i]+d[i+1]+d[i+2];
+    n++;
+   }
+
+   return sum/(n*3)<17;
+  }
+
+  let t=0,b=0,l=0,r=0;
+
+  while(t<H*.3&&darkRow(t))t++;
+  while(b<H*.3&&darkRow(H-1-b))b++;
+  while(l<W*.3&&darkCol(l))l++;
+  while(r<W*.3&&darkCol(W-1-r))r++;
+
+  if(t+b>H*.55||l+r>W*.55)return 1;
+
+  const z=Math.max(
+   H/(H-t-b),
+   W/(W-l-r)
+  );
+
+  return z>1.05?Math.min(z,2.4):1;
+
+ }catch{
+  return 1;
+ }
+}
+
+function cycleFill(){
+ const s=cur();
+
+ s.fill=(s.fill+1)%3;
+ s.cropScale=s.fill===2?detectBars(s):1;
+
+ if(s.fill===0&&s.zoom===1){
+  s.x=0;
+  s.y=0;
+ }
+
+ applyView(s,true);
+
+ hud(
+  s.fill===0?"الوضع الطبيعي":
+  s.fill===1?"ملء الإطار":
+  s.cropScale>1?"قص الحواف السوداء":"ملء الإطار"
+ );
+}
+
+/* =========================================================
+   الكادرات والمخرج التلقائي
+========================================================= */
+
+function capturePreset(s){
+ const b=bounds(s);
+
+ return {
+  zoom:s.zoom,
+  x:b.mx?s.x/b.mx:0,
+  y:b.my?s.y/b.my:0,
+  mirror:s.mirror,
+  brightness:s.brightness,
+  fill:s.fill,
+  cropScale:s.cropScale
+ };
+}
+
+function restorePreset(s,p,smooth=true){
+ if(!p)return;
+
+ s.zoom=clamp(p.zoom,1,5);
+ s.mirror=p.mirror;
+ s.brightness=p.brightness;
+ s.fill=p.fill;
+ s.cropScale=p.cropScale||1;
+
+ const b=bounds(s);
+
+ s.x=p.x*b.mx;
+ s.y=p.y*b.my;
+
+ applyView(s,smooth);
+}
+
+function stopDirector(){
+ director=null;
+}
+
+function startDirector(){
+ const s=cur();
+
+ if(s.presets.length<2){
+  return hud("احفظ كادرين على الأقل");
+ }
+
+ director={
+  s,
+  index:0,
+  next:s.v.currentTime+settings.directorTime,
+  last:s.v.currentTime
+ };
+
+ restorePreset(s,s.presets[0],true);
+
+ closeSheet();
+
+ hud("🎬 المخرج التلقائي شغّال");
+}
+
+function cameraPanel(){
+ const s=cur();
+
+ openSheet("🎥 استوديو الكاميرا");
+
+ toggleSetting(
+  "التكبير الذكي بالضغط مرتين",
+  settings.smartZoom,
+  v=>settings.smartZoom=v
+ );
+
+ rangeSetting(
+  "التكبير",1,5,.1,
+  Number(s.zoom.toFixed(1)),
+  v=>zoomAt(s,v,null,null,false),
+  "x"
+ );
+
+ rangeSetting(
+  "السطوع",40,200,5,
+  Math.round(s.brightness*100),
+  v=>{
+   s.brightness=v/100;
+   applyView(s);
+  },"%"
+ );
+
+ section("الكادرات المحفوظة");
+
+ if(s.presets.length){
+  group(s.presets.map((p,i)=>({
+   name:(i+1)+" • "+Number(p.zoom.toFixed(1))+"x",
+   fn:()=>{
+    restorePreset(s,p,true);
+    closeSheet();
+    hud("الكادر "+(i+1));
+   }
+  })),4);
+ }
+
+ group([
+  {
+   name:"＋ حفظ الكادر",
+   disabled:s.presets.length>=4||!s.u,
+   fn:()=>{
+    s.presets.push(capturePreset(s));
+    cameraPanel();
+   }
+  },
+  {
+   name:"مسح الكادرات",
+   disabled:!s.presets.length,
+   fn:()=>{
+    stopDirector();
+    s.presets=[];
+    cameraPanel();
+   }
+  }
+ ]);
+
+ section("🎬 المخرج التلقائي");
+
+ rangeSetting(
+  "مدة الكادر",1,30,1,
+  settings.directorTime,
+  v=>settings.directorTime=v,
+  "ث"
+ );
+
+ toggleSetting(
+  "انتقال ناعم",
+  settings.directorSmooth,
+  v=>settings.directorSmooth=v
+ );
+
+ toggleSetting(
+  "ترتيب عشوائي",
+  settings.directorOrder==="random",
+  v=>settings.directorOrder=v?"random":"sequence"
+ );
+
+ action(
+  director?"إيقاف المخرج":"▶ تشغيل المخرج",
+  ()=>{
+   if(director){
+    stopDirector();
+    cameraPanel();
+    hud("تم إيقاف المخرج");
+   }else{
+    startDirector();
+   }
+  }
+ );
+
+ section("أدوات العرض");
+
+ group([
+  {
+   name:"🪟 كادرات متعددة",
+   fn:()=>multiPanel()
+  },
+  {
+   name:"🎯 التركيز البصري",
+   fn:()=>maskPanel()
+  },
+  {
+   name:"🖼 تجميد كادر",
+   fn:()=>{
+    closeSheet();
+    freezeFrame();
+   }
+  },
+  {
+   name:"استعادة العرض",
+   fn:()=>{
+    s.zoom=1;
+    s.x=0;
+    s.y=0;
+    s.mirror=false;
+    s.fill=0;
+    s.brightness=1;
+    s.focus=null;
+
+    applyView(s,true);
+    closeSheet();
+   }
+  }
+ ]);
+
+ note(
+  "احفظ حتى أربعة كادرات مختلفة. "+
+  "الكادرات مؤقتة ولا تحتاج إلى تتبع أو ذكاء اصطناعي."
+ );
+}
+
+/* =========================================================
+   التركيز البصري
+========================================================= */
+
+function renderMask(s){
+ if(!s.focus){
+  s.mask.hidden=true;
+  return;
+ }
+
+ const f=s.focus;
+
+ s.mask.hidden=false;
+
+ s.mask.classList.toggle(
+  "circle",settings.maskShape==="circle"
+ );
+
+ s.mask.style.width=f.size+"%";
+ s.mask.style.height=f.size+"%";
+
+ s.mask.style.left=(f.x-f.size/2)+"%";
+ s.mask.style.top=(f.y-f.size/2)+"%";
+
+ s.mask.style.boxShadow=
+  `0 0 0 2500px rgba(0,0,0,${settings.maskPower/100})`;
+}
+
+function maskPanel(){
+ const s=cur();
+
+ openSheet("🎯 التركيز البصري");
+
+ toggleSetting(
+  "تفعيل التركيز البصري",
+  !!s.focus,
+  value=>{
+   s.focus=value?{x:50,y:50,size:45}:null;
+
+   renderMask(s);
+   maskPanel();
+  }
+ );
+
+ group([
+  {
+   name:"دائري",
+   on:settings.maskShape==="circle",
+   fn:()=>{
+    settings.maskShape="circle";
+    renderMask(s);
+    maskPanel();
+   }
+  },
+  {
+   name:"مستطيل",
+   on:settings.maskShape==="rect",
+   fn:()=>{
+    settings.maskShape="rect";
+    renderMask(s);
+    maskPanel();
+   }
+  }
+ ]);
+
+ rangeSetting(
+  "التعتيم",10,95,5,
+  settings.maskPower,
+  v=>{
+   settings.maskPower=v;
+   slots.forEach(renderMask);
+  },"%"
+ );
+
+ if(s.focus){
+  rangeSetting(
+   "حجم المنطقة",15,95,1,
+   s.focus.size,
+   v=>{
+    s.focus.size=v;
+    renderMask(s);
+   },"%"
+  );
+
+  action("إعادة المنطقة للمنتصف",()=>{
+   s.focus.x=50;
+   s.focus.y=50;
+   renderMask(s);
+  });
+ }
+
+ note(
+  "اسحب المنطقة المضيئة بإصبعك لتحريكها. "+
+  "استخدم إصبعين لتغيير حجمها أثناء تفعيل التركيز."
+ );
+}
+
+/* =========================================================
+   الكادر المجمد
+========================================================= */
+
+function freezeFrame(){
+ const s=cur();
+ const v=sourceOf(s).v;
+
+ if(!s.u||v.readyState<2){
+  return hud("شغل الفيديو أولاً");
+ }
+
+ try{
+  const canvas=$("freezeCanvas");
+
+  const width=Math.min(900,v.videoWidth);
+  const height=Math.round(width*v.videoHeight/v.videoWidth);
+
+  canvas.width=width;
+  canvas.height=height;
+
+  const ctx=canvas.getContext("2d");
+
+  ctx.save();
+
+  if(s.mirror){
+   ctx.translate(width,0);
+   ctx.scale(-1,1);
+  }
+
+  ctx.filter=`brightness(${s.brightness})`;
+
+  ctx.drawImage(v,0,0,width,height);
+
+  ctx.restore();
+
+  $("freeze").hidden=false;
+
+  hud("🖼 تم تثبيت الكادر");
+
+ }catch{
+  hud("المصدر لا يدعم تجميد الكادر");
+ }
+}
+
+$("freezeUpdate").onclick=freezeFrame;
+
+$("freezeClose").onclick=()=>{
+ $("freeze").hidden=true;
+ $("freezeCanvas").width=1;
+};
+
+let freezeIndex=0;
+
+$("freezeSize").onclick=()=>{
+ const sizes=[37,52,68,25];
+
+ freezeIndex=(freezeIndex+1)%sizes.length;
+
+ $("freeze").style.width=sizes[freezeIndex]+"%";
+};
+
+{
+ const box=$("freeze");
+
+ let drag=null;
+
+ box.onpointerdown=e=>{
+  if(e.target.closest("button"))return;
+
+  const a=box.getBoundingClientRect();
+  const b=st.getBoundingClientRect();
+
+  drag={
+   x:e.clientX,
+   y:e.clientY,
+   left:a.left-b.left,
+   top:a.top-b.top
+  };
+
+  box.setPointerCapture(e.pointerId);
+ };
+
+ box.onpointermove=e=>{
+  if(!drag)return;
+
+  const x=drag.left+e.clientX-drag.x;
+  const y=drag.top+e.clientY-drag.y;
+
+  box.style.right="auto";
+  box.style.bottom="auto";
+
+  box.style.left=clamp(
+   x,0,Math.max(0,st.clientWidth-box.offsetWidth)
+  )+"px";
+
+  box.style.top=clamp(
+   y,0,Math.max(0,st.clientHeight-box.offsetHeight)
+  )+"px";
+ };
+
+ box.onpointerup=box.onpointercancel=()=>drag=null;
+}
+
+/* =========================================================
+   تعدد الشاشات
+========================================================= */
+
+function updateLayout(){
+ const count=slots.length;
+
+ grid.dataset.n=count;
+ grid.dataset.m=count>1?mode:0;
+
+ grid.style.setProperty("--split",split+"%");
+ st.style.setProperty("--split",split+"%");
+
+ vc.classList.toggle("multi",count>1);
+
+ vc.classList.toggle(
+  "v916",count===1&&!!cur()?.vertical
+ );
+
+ grid.classList.toggle(
+  "cinema",settings.cinema&&count>1&&mode===1
+ );
+
+ $("mbar").hidden=count<2;
+
+ $("add").disabled=loading||count>=MAX;
+
+ let fi=0;
+
+ slots.forEach((s,i)=>{
+  s.el.classList.toggle("on",i===act);
+  s.num.textContent=i+1;
+
+  if(i!==act){
+   s.el.style.setProperty("--fi",fi++);
+  }
+ });
+
+ document.querySelectorAll("#lays button")
+  .forEach(b=>{
+   b.classList.toggle(
+    "on",+b.dataset.m===mode
+   );
+  });
+
+ const resizeAllowed=count>1&&(
+  mode===0||mode===1||
+  (mode===2&&count===2)
+ );
+
+ $("divider").hidden=!resizeAllowed;
+
+ $("divider").classList.toggle(
+  "vertical",mode===2
+ );
+
+ syncUI();
+
+ requestAnimationFrame(()=>{
+  applyAllViews();
+  applyAudio();
+ });
+}
+
+function selectSlot(idx){
+ if(idx<0||idx>=slots.length)return;
+
+ const previous=cur();
+
+ if(previous!==slots[idx]){
+  stopSkim();
+  stopPulse();
+ }
+
+ const animations=settings.cinema&&slots.length>1;
+
+ const oldRects=animations?
+ slots.map(s=>s.el.getBoundingClientRect()):null;
+
+ act=idx;
+
+ updateLayout();
+
+ if(animations){
+  requestAnimationFrame(()=>{
+   slots.forEach((s,i)=>{
+    const before=oldRects[i];
+    const after=s.el.getBoundingClientRect();
+
+    if(!before||!after.width||!after.height||
+     !s.el.animate)return;
+
+    const dx=before.left-after.left;
+    const dy=before.top-after.top;
+
+    const sx=before.width/after.width;
+    const sy=before.height/after.height;
+
+    if(Math.abs(dx)+Math.abs(dy)<2&&
+     Math.abs(sx-1)<.01&&Math.abs(sy-1)<.01)return;
+
+    s.el.animate([
+     {
+      transformOrigin:"top left",
+      transform:`translate(${dx}px,${dy}px) scale(${sx},${sy})`
+     },
+     {
+      transformOrigin:"top left",
+      transform:"translate(0,0) scale(1)"
+     }
+    ],{
+     duration:350,
+     easing:"cubic-bezier(.2,.8,.2,1)"
+    });
+   });
+  });
+ }
+
+ applyAudio();
+ showControls();
+}
+
+document.querySelectorAll("#lays button")
+ .forEach(b=>{
+  b.onclick=()=>{
+   mode=+b.dataset.m;
+   split=mode===1?70:50;
+
+   updateLayout();
+  };
+ });
+
+$("sync").onclick=()=>{
+ linkAll=!linkAll;
+
+ $("sync").classList.toggle("on",linkAll);
+
+ hud(linkAll?"ربط الوقت والسرعة":"إلغاء الربط");
+};
+
+$("allpp").onclick=()=>{
+ if(allPlaying()){
+  loadedSources().forEach(s=>s.v.pause());
+ }else{
+  loadedSources().forEach(playSource);
+ }
+
+ showControls();
+};
+
+function soloToggle(){
+ const modes=["solo","focus","free"];
+
+ settings.audioMode=
+ modes[(modes.indexOf(settings.audioMode)+1)%3];
+
+ settings.pinned=null;
+
+ applyAudio();
+
+ hud(
+  settings.audioMode==="solo"?"🎧 الصوت الذكي":
+  settings.audioMode==="focus"?"🎧 تركيز صوتي":
+  "🔊 صوت حر"
+ );
+}
+
+function multiPanel(){
+ openSheet("🪟 استوديو الشاشات");
+
+ section("نفس الفيديو بكادرات مختلفة");
+
+ group([2,3,4].map(n=>({
+  name:n+" شاشات",
+  disabled:!activeSource()?.u,
+  fn:()=>createMultiCrop(n)
+ })),3);
+
+ section("⏳ الشاشات المتأخرة زمنياً");
+
+ let offset=5;
+
+ rangeSetting(
+  "فرق الوقت",1,60,1,offset,
+  v=>offset=v,"ث"
+ );
+
+ group([2,3,4].map(n=>({
+  name:n+" شاشات",
+  disabled:!activeSource()?.u,
+  fn:()=>createEcho(n,offset)
+ })),3);
+
+ section("تخطيط العرض");
+
+ group([
+  ["الأساسي",0],
+  ["رئيسي",1],
+  ["أعمدة",2],
+  ["طفو",3]
+ ].map(([name,id])=>({
+  name,
+  on:mode===id,
+  fn:()=>{
+   mode=id;
+   split=mode===1?70:50;
+   updateLayout();
+   multiPanel();
+  }
+ })),4);
+
+ rangeSetting(
+  "نسبة التقسيم",20,80,1,split,
+  v=>{
+   split=v;
+   updateLayout();
+  },"%"
+ );
+
+ toggleSetting(
+  "الانتقال السينمائي",
+  settings.cinema,
+  v=>{
+   settings.cinema=v;
+   updateLayout();
+  }
+ );
+
+ action("العودة إلى شاشة واحدة",()=>{
+  keepOnly(activeSource());
+  closeSheet();
+ });
+
+ note(
+  "الكادرات المتعددة تستخدم مصدر فيديو واحد. "+
+  "التأخير الزمني يحتاج عدة مشغلات وقد يستهلك موارد إضافية."
+ );
+}
+
+function keepOnly(main){
+ if(!main)return;
+
+ echo=null;
+
+ const old=slots.filter(s=>s!==main);
+
+ slots=[main];
+ act=0;
+
+ old.forEach(s=>{
+  const url=s.u;
+
+  disposeMedia(s);
+  s.el.remove();
+  freeLocalURL(url);
+ });
+
+ mode=0;
+ split=50;
+
+ settings.pinned=null;
+
+ updateLayout();
+}
+
+function createMultiCrop(count){
+ const main=activeSource();
+
+ if(!main?.u)return;
+
+ keepOnly(main);
+
+ const saved=main.presets.slice();
+
+ for(let i=1;i<count;i++){
+  const s=createSlot(main);
+
+  if(saved[i]){
+   restorePreset(s,saved[i],false);
   }else{
-    playAll();
-  }
-  showCtl();
-};
+   s.zoom=Math.min(5,1+i);
+   s.fill=1;
 
-/* الحلقة الرئيسية: A-B + النبضة السريعة + التتبع التلقائي + الإضاءة المحيطية */
-(function tick(){
+   const b=bounds(s);
+
+   s.x=i===1?b.mx*.5:i===2?-b.mx*.5:0;
+  }
+ }
+
+ if(saved[0])restorePreset(main,saved[0],false);
+
+ mode=0;
+ split=50;
+
+ closeSheet();
+ updateLayout();
+
+ hud("🪟 "+count+" كادرات من مصدر واحد");
+}
+
+function drawCrops(){
+ slots.forEach(s=>{
+  if(!s.master)return;
+
+  const v=s.master.v;
+  const c=s.media;
+
+  if(v.readyState<2||!v.videoWidth)return;
+
+  if(v.paused&&s.lastFrame===v.currentTime)return;
+
+  const width=Math.min(
+   v.videoWidth,
+   Math.max(320,Math.round(s.el.clientWidth*2))
+  );
+
+  const height=Math.round(width*v.videoHeight/v.videoWidth);
+
+  if(c.width!==width||c.height!==height){
+   c.width=width;
+   c.height=height;
+  }
+
+  try{
+   c.getContext("2d").drawImage(v,0,0,width,height);
+   s.lastFrame=v.currentTime;
+  }catch{}
+ });
+}
+
+async function createEcho(count,offset){
+ const main=activeSource();
+
+ if(!main?.u)return;
+
+ if(isHLS(main.u)&&!Number.isFinite(main.v.duration)){
+  closeSheet();
+  return hud("التأخير الزمني يحتاج فيديو قابل للتقديم");
+ }
+
+ const url=main.u;
+ const current=main.v.currentTime;
+ const rate=main.rate;
+ const paused=main.v.paused;
+
+ keepOnly(main);
+
+ const list=[main];
+
+ for(let i=1;i<count;i++){
+  const s=createSlot();
+
+  s.rate=rate;
+
+  list.push(s);
+
+  await loadSlot(s,url,main.name);
+
+  if(!slots.includes(s))return;
+
+  const prepare=()=>{
+   if(!slots.includes(s))return;
+
+   try{
+    s.v.currentTime=Math.max(0,current-i*offset);
+    s.v.playbackRate=rate;
+
+    if(paused)s.v.pause();
+   }catch{}
+  };
+
+  if(s.v.readyState>=1)prepare();
+  else s.v.addEventListener("loadedmetadata",prepare,{once:true});
+ }
+
+ echo={main,list,offset};
+
+ settings.masterMute=true;
+
+ mode=1;
+ split=70;
+
+ closeSheet();
+ updateLayout();
+ applyAudio(true);
+
+ hud("⏳ فرق التوقيت "+offset+" ثانية");
+}
+
+function syncEcho(){
+ if(!echo)return;
+
+ const {main,list,offset}=echo;
+
+ if(!slots.includes(main)){
+  echo=null;
+  return;
+ }
+
+ list.forEach((s,i)=>{
+  if(i===0||!slots.includes(s))return;
+  if(s.v.readyState<1)return;
+
+  const next=Math.max(
+   0,main.v.currentTime-i*offset
+  );
+
+  try{
+   if(Math.abs(s.v.currentTime-next)>.65&&!s.v.seeking){
+    s.v.currentTime=next;
+   }
+
+   s.v.playbackRate=main.v.playbackRate;
+
+   if(main.v.paused||next<=0){
+    if(!s.v.paused)s.v.pause();
+   }else if(s.v.paused&&!s.v.ended){
+    playSource(s);
+   }
+  }catch{}
+ });
+}
+
+/* الفاصل القابل للسحب */
+
+{
+ const divider=$("divider");
+
+ let dragging=false;
+ let lastTap=0;
+ let moved=false;
+
+ divider.onpointerdown=e=>{
+  dragging=true;
+  moved=false;
+
+  divider.setPointerCapture(e.pointerId);
+
+  clearTimeout(controlsTimer);
+ };
+
+ divider.onpointermove=e=>{
+  if(!dragging)return;
+
+  moved=true;
+
+  const box=st.getBoundingClientRect();
+
+  const value=mode===2?
+   (e.clientX-box.left)/box.width:
+   (e.clientY-box.top)/box.height;
+
+  split=clamp(value*100,20,80);
+
+  grid.style.setProperty("--split",split+"%");
+  st.style.setProperty("--split",split+"%");
+
+  applyAllViews();
+
+  hud(Math.round(split)+"% / "+Math.round(100-split)+"%");
+ };
+
+ divider.onpointerup=e=>{
+  dragging=false;
+
   const now=Date.now();
-  if(stut){
-    const sv=stut.s.v;
-    if(cur()!==stut.s||!stut.s.u||sv.paused)stopStut();
-    else if(now-stut.lastJump>=stut.len*1000/Math.max(.25,stut.s.rate||1)){
-      stut.count++;
-      if(!stut.held&&stut.count>=stut.max)stopStut();
-      else{stut.lastJump=now;sv.currentTime=stut.start;pulseVc()}
-    }
+
+  if(!moved&&now-lastTap<300){
+   split=mode===1?70:50;
+   updateLayout();
   }
-  for(const s of slots){
-    if(!stut&&s.A!=null&&s.B!=null&&!s.v.paused&&!s.v.seeking&&s.v.currentTime>=s.B-.03)s.v.currentTime=s.A;
-    if(s.track&&s.track.active&&s.u&&s.v.readyState>=2){
-      if(!s.v.paused&&now-lastTrkT>=33){
-        lastTrkT=now;
-        try{
-          if(s.track.mode==='tap')stepPatchTrack(s);
-          else if(s.track.mode==='pose')stepPoseTrack(s);
-        }catch(e){}
-      }
-      const info=normToPan(s,s.track.nx,s.track.ny);
-      s.panX+=(info.tx-s.panX)*0.22;
-      s.panY+=(info.ty-s.panY)*0.22;
-      const b=viewBounds(s);
-      s.panX=Math.max(-b.mx,Math.min(b.mx,s.panX));
-      s.panY=Math.max(-b.my,Math.min(b.my,s.panY));
-      s.v.style.transform=`translate(${s.panX}px,${s.panY}px) scale(${b.total*(s.mir?-1:1)},${b.total})`;
-      updateDot(s,info);
-    }
+
+  lastTap=now;
+
+  showControls();
+ };
+
+ divider.onpointercancel=()=>{
+  dragging=false;
+  showControls();
+ };
+}
+
+/* =========================================================
+   الوقت والتقديم والتكرار
+========================================================= */
+
+function updateTime(){
+ const s=activeSource();
+
+ if(!s)return;
+
+ const v=s.v;
+ const duration=v.duration;
+
+ $("cu").textContent=fmt(v.currentTime);
+ $("du").textContent=fmt(duration);
+
+ const p=Number.isFinite(duration)&&duration>0?
+  clamp(v.currentTime/duration*100,0,100):0;
+
+ $("pg").style.width=p+"%";
+ $("th").style.left=p+"%";
+
+ let buffered=0;
+
+ if(v.buffered.length&&Number.isFinite(duration)&&duration>0){
+  try{
+   buffered=v.buffered.end(v.buffered.length-1)/duration*100;
+  }catch{}
+ }
+
+ $("bf").style.width=clamp(buffered,0,100)+"%";
+}
+
+function updateAB(){
+ const s=activeSource();
+
+ if(!s)return;
+
+ const d=s.v.duration;
+
+ $("at").textContent=s.A==null?"بداية المقطع":fmt(s.A);
+ $("bt").textContent=s.B==null?"نهاية المقطع":fmt(s.B);
+
+ $("ba").classList.toggle("on",s.A!=null);
+ $("bb").classList.toggle("on",s.B!=null);
+
+ const valid=Number.isFinite(d)&&d>0;
+
+ $("mA").hidden=s.A==null||!valid;
+ $("mB").hidden=s.B==null||!valid;
+
+ if(s.A!=null&&valid){
+  $("mA").style.left=s.A/d*100+"%";
+ }
+
+ if(s.B!=null&&valid){
+  $("mB").style.left=s.B/d*100+"%";
+ }
+
+ $("seg").hidden=s.A==null||s.B==null||!valid;
+
+ if(!$("seg").hidden){
+  $("seg").style.left=s.A/d*100+"%";
+  $("seg").style.width=(s.B-s.A)/d*100+"%";
+ }
+}
+
+function setA(){
+ const s=activeSource();
+
+ if(!s?.u)return;
+
+ stopPulse();
+ stopSkim();
+
+ s.A=s.v.currentTime;
+
+ if(s.B!=null&&s.B<=s.A)s.B=null;
+
+ updateAB();
+
+ hud("A "+fmt(s.A));
+}
+
+function setB(){
+ const s=activeSource();
+
+ if(!s?.u)return;
+
+ if(s.A==null)return hud("حدد A أولاً");
+
+ if(s.v.currentTime<=s.A+.08){
+  return hud("حدد B بعد A");
+ }
+
+ stopPulse();
+ stopSkim();
+
+ s.B=s.v.currentTime;
+ s.v.currentTime=s.A;
+
+ updateAB();
+
+ playSource(s);
+
+ hud("🔁 تكرار "+fmt(s.A)+" — "+fmt(s.B));
+}
+
+$("bc").onclick=()=>{
+ const s=activeSource();
+
+ s.A=null;
+ s.B=null;
+
+ updateAB();
+
+ hud("تم إلغاء التكرار");
+};
+
+function loopPanel(){
+ const s=activeSource();
+
+ openSheet("🔁 التكرار المحسّن");
+
+ toggleSetting(
+  "تحسين توقيت الرجوع",
+  settings.loopImprove,
+  v=>settings.loopImprove=v
+ );
+
+ section(
+  "A: "+fmt(s.A||0)+" — B: "+fmt(s.B||0)
+ );
+
+ if(s.A!=null&&s.B!=null){
+  rangeSetting(
+   "بداية المقطع",
+   Math.max(0,s.A-5),
+   Math.max(0,s.B-.1),
+   .05,
+   s.A,
+   value=>{
+    s.A=value;
+    updateAB();
+   },"s"
+  );
+
+  rangeSetting(
+   "نهاية المقطع",
+   s.A+.1,
+   Math.min(s.v.duration||s.B+5,s.B+5),
+   .05,
+   s.B,
+   value=>{
+    s.B=value;
+    updateAB();
+   },"s"
+  );
+
+  action("▶ التشغيل من بداية المقطع",()=>{
+   s.v.currentTime=s.A;
+   playSource(s);
+   closeSheet();
+  });
+ }
+
+ note(
+  "يتم فحص نهاية المقطع مع تحديث الشاشة لتقليل التأخير. "+
+  "سرعة العودة تعتمد على الملف والتخزين المؤقت."
+ );
+}
+
+function seekSource(s,time){
+ if(!s?.u||!Number.isFinite(time))return;
+
+ const duration=s.v.duration;
+
+ if(!Number.isFinite(duration))return;
+
+ try{
+  s.v.currentTime=clamp(time,0,duration);
+ }catch{}
+}
+
+function seekTo(time){
+ const s=activeSource();
+
+ if(!s)return;
+
+ if(echo){
+  seekSource(echo.main,time);
+  syncEcho();
+ }else if(linkAll){
+  loadedSources().forEach(x=>seekSource(x,time));
+ }else{
+  seekSource(s,time);
+ }
+
+ updateTime();
+}
+
+function skip(seconds,s=activeSource()){
+ if(!s?.u)return;
+
+ stopPulse();
+ stopSkim();
+
+ if(echo){
+  seekSource(echo.main,echo.main.v.currentTime+seconds);
+  syncEcho();
+ }else if(linkAll){
+  loadedSources().forEach(x=>{
+   seekSource(x,x.v.currentTime+seconds);
+  });
+ }else{
+  seekSource(s,s.v.currentTime+seconds);
+ }
+
+ hud(
+  (seconds>0?"⏩ +":"⏪ −")+
+  (Math.abs(seconds)>=60?
+   Math.abs(seconds)/60+" دقيقة":
+   Math.abs(seconds)+" ث")
+ );
+}
+
+document.querySelectorAll(".jp button")
+ .forEach(b=>b.onclick=()=>skip(+b.dataset.j));
+
+{
+ const bar=$("bar");
+
+ let drag=false;
+
+ function handle(e){
+  const s=activeSource();
+
+  if(!s?.u||!Number.isFinite(s.v.duration))return;
+
+  const r=bar.getBoundingClientRect();
+
+  const fraction=clamp((e.clientX-r.left)/r.width,0,1);
+
+  const t=fraction*s.v.duration;
+
+  seekTo(t);
+  hud(fmt(t));
+ }
+
+ bar.onpointerdown=e=>{
+  drag=true;
+
+  stopSkim();
+  stopPulse();
+
+  bar.setPointerCapture(e.pointerId);
+  handle(e);
+ };
+
+ bar.onpointermove=e=>{
+  if(drag)handle(e);
+ };
+
+ bar.onpointerup=bar.onpointercancel=()=>{
+  drag=false;
+  showControls();
+ };
+}
+
+/* =========================================================
+   السرعة والسرعة المتغيرة
+========================================================= */
+
+function setSpeed(speed,manual=true){
+ const s=activeSource();
+
+ if(!s)return;
+
+ if(manual)stopRamp();
+
+ speed=Math.round(clamp(+speed,.25,4)*100)/100;
+
+ const list=echo?echo.list:
+ linkAll?uniqueSources():[s];
+
+ list.forEach(x=>{
+  x.rate=speed;
+
+  try{
+   x.v.preservesPitch=true;
+   x.v.playbackRate=speed;
+  }catch{}
+ });
+
+ $("spr").value=speed;
+ $("spv").textContent=speed+"x";
+}
+
+$("spr").oninput=e=>setSpeed(e.target.value);
+
+function stopRamp(){
+ ramp=null;
+}
+
+function beginRamp(type){
+ const s=activeSource();
+
+ if(!s?.u)return hud("شغل الفيديو أولاً");
+
+ const sequences={
+  slow:[1,.75,.5,.75,1],
+  fast:[1,1.5,2,1.5,1],
+  wave:[1,.5,1,1.5,1],
+  custom:[
+   settings.rampMin,
+   settings.rampMax,
+   settings.rampMin
+  ]
+ };
+
+ ramp={
+  s,
+  type,
+  values:sequences[type],
+  elapsed:0,
+  last:performance.now()
+ };
+
+ closeSheet();
+
+ hud("🎚 تشغيل السرعة المتغيرة");
+}
+
+function speedPanel(){
+ openSheet("🎚 السرعة المتغيرة");
+
+ group([
+  {
+   name:"تباطؤ تدريجي",
+   on:ramp?.type==="slow",
+   fn:()=>beginRamp("slow")
+  },
+  {
+   name:"تسارع تدريجي",
+   on:ramp?.type==="fast",
+   fn:()=>beginRamp("fast")
+  },
+  {
+   name:"موجة",
+   on:ramp?.type==="wave",
+   fn:()=>beginRamp("wave")
+  },
+  {
+   name:"مخصص",
+   on:ramp?.type==="custom",
+   fn:()=>beginRamp("custom")
   }
-  if(ambOn&&!drag&&now-lastAmbT>300){lastAmbT=now;syncAmbient(false)}
-  requestAnimationFrame(tick);
-})();
+ ]);
 
-/* التحكم بالشاشة النشطة أو الكل */
-function skip(d,s=cur()){
-  if(!s||!s.u)return;
-  stopSkim(true);stopStut();
-  const targets=(syncAll&&slots.length>1)?slots.filter(x=>x.u):[s];
-  targets.forEach(x=>{x.v.currentTime=Math.max(0,Math.min(x.v.duration||0,x.v.currentTime+d))});
-  hud((d>0?'⏩ +':'⏪ −')+(Math.abs(d)<60?Math.abs(d)+' ث':Math.abs(d)/60+' د')+(syncAll&&slots.length>1?' (الكل)':''));
+ rangeSetting(
+  "أقل سرعة",.25,4,.05,
+  settings.rampMin,
+  v=>settings.rampMin=v,
+  "x"
+ );
+
+ rangeSetting(
+  "أعلى سرعة",.25,4,.05,
+  settings.rampMax,
+  v=>settings.rampMax=v,
+  "x"
+ );
+
+ rangeSetting(
+  "مدة الدورة",2,40,1,
+  settings.rampDuration,
+  v=>settings.rampDuration=v,
+  "ث"
+ );
+
+ action("إيقاف واستعادة 1x",()=>{
+  stopRamp();
+  setSpeed(1);
+  closeSheet();
+ });
 }
-document.querySelectorAll('.jp button').forEach(b=>b.onclick=()=>skip(+b.dataset.j));
 
-$('mi').onclick=()=>{const s=cur();s.mir^=1;applyView(s);hud(s.mir?'↔ مرآة: تشغيل':'↔ مرآة: إيقاف')};
-$('zm').onclick=()=>{
-  const s=cur();
-  s.zoom=s.zoom<1.4?1.5:s.zoom<1.9?2:s.zoom<2.4?2.5:s.zoom<2.9?3:s.zoom<3.9?4:s.zoom<4.9?5:1;
-  if(s.zoom===1&&!s.track&&!s.fill){s.panX=0;s.panY=0}
-  applyView(s);hud(s.zoom>1?'🔍 '+(Math.round(s.zoom*10)/10)+'x':'🔍 عادي 1x');
+function runRamp(now){
+ if(!ramp)return;
+
+ if(!slots.includes(ramp.s)||activeSource()!==ramp.s){
+  stopRamp();
+  return;
+ }
+
+ const dt=Math.min(150,now-ramp.last);
+
+ ramp.last=now;
+
+ if(ramp.s.v.paused)return;
+
+ ramp.elapsed+=dt;
+
+ const seq=ramp.values;
+ const period=settings.rampDuration*1000;
+
+ const p=(ramp.elapsed%period)/period*(seq.length-1);
+
+ const i=Math.floor(p);
+ const t=p-i;
+
+ const smooth=t*t*(3-2*t);
+
+ const sp=seq[i]+(seq[i+1]-seq[i])*smooth;
+
+ if(Math.abs(sp-ramp.s.rate)>.025){
+  setSpeed(sp,false);
+ }
+}
+
+/* =========================================================
+   النبضة السريعة والتصفح
+========================================================= */
+
+const stutLengths=[.5,1,1.5,2,3];
+
+function stopPulse(){
+ pulse=null;
+
+ $("stut").classList.remove("on");
+ vc.classList.remove("pulse");
+}
+
+function pulseEffect(){
+ vc.classList.remove("pulse");
+ void vc.offsetWidth;
+
+ vc.classList.add("pulse");
+
+ setTimeout(()=>vc.classList.remove("pulse"),160);
+}
+
+function startPulse(){
+ const s=activeSource();
+
+ if(!s?.u||s.v.paused){
+  return hud("شغل الفيديو أولاً");
+ }
+
+ stopSkim();
+
+ const end=s.v.currentTime;
+
+ if(end<.1)return;
+
+ pulse={
+  s,
+  start:Math.max(0,end-settings.stutLen),
+  end,
+  count:0,
+  held:true,
+  down:performance.now()
+ };
+
+ s.v.currentTime=pulse.start;
+
+ $("stut").classList.add("on");
+
+ pulseEffect();
+}
+
+$("stut").oncontextmenu=e=>e.preventDefault();
+
+$("stut").onpointerdown=e=>{
+ e.preventDefault();
+
+ $("stut").setPointerCapture(e.pointerId);
+
+ startPulse();
 };
-$('ar').onclick=()=>{
-  const s=cur();s.v916^=1;
-  if(!s.track){s.panX=0;s.panY=0}
-  vc.classList.toggle('v916',slots.length===1&&!!s.v916);
-  requestAnimationFrame(()=>{applyView(s);hud(s.v916?'📱 9:16 — اسحب لتحديد المكان':'📺 الوضع العادي')});
+
+$("stut").onpointerup=()=>{
+ if(!pulse)return;
+
+ if(performance.now()-pulse.down<260){
+  pulse.held=false;
+ }else{
+  stopPulse();
+ }
 };
 
-function setSpeed(sp){
-  const s=cur();if(!s)return;
-  sp=Math.round(Math.max(.25,Math.min(4,+sp))*100)/100;
-  const targets=(syncAll&&slots.length>1)?slots:[s];
-  targets.forEach(x=>{x.rate=sp;x.v.playbackRate=sp});
-  syncUI();syncAmbient(false);
-}
-$('spr').oninput=e=>setSpeed(e.target.value);
-$('spv').onclick=()=>setSpeed(1);
+$("stut").onpointercancel=stopPulse;
 
-$('ba').onclick=()=>{const s=cur();if(!s.u)return;stopSkim(true);stopStut();s.A=s.v.currentTime;if(s.B!=null&&s.B<=s.A)s.B=null;upAB(s);hud('A '+fmt(s.A))};
-$('bb').onclick=()=>{const s=cur();if(!s.u)return;stopSkim(true);stopStut();if(s.A==null)return hud('حدد A أول');if(s.v.currentTime<=s.A)return hud('B بعد A');s.B=s.v.currentTime;upAB(s);s.v.currentTime=s.A;playSlot(s);hud('B '+fmt(s.B));toMemory(s)};
-$('bc').onclick=()=>{const s=cur();s.A=s.B=null;upAB(s)};
+$("stutLen").onclick=()=>{
+ const i=stutLengths.indexOf(settings.stutLen);
 
-/* شريط التقدم */
-const sf=e=>{const r=bar.getBoundingClientRect();return Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))};
-function seekTo(e){
-  const s=cur();if(!s||!s.u)return;
-  const t=sf(e)*(s.v.duration||0);
-  if(syncAll&&slots.length>1){slots.forEach(x=>{if(x.u)x.v.currentTime=Math.min(x.v.duration||t,t)})}
-  else s.v.currentTime=t;
-  return t;
-}
-bar.onpointerdown=e=>{if(!cur()||!cur().u)return;stopSkim(true);stopStut();drag=1;bar.setPointerCapture(e.pointerId);seekTo(e);syncAmbient(true);showCtl()};
-bar.onpointermove=e=>{if(drag){const t=seekTo(e);if(t!=null)hud(fmt(t))}};
-bar.onpointerup=bar.onpointercancel=()=>{drag=0;syncAmbient(true)};
+ settings.stutLen=stutLengths[(i+1)%stutLengths.length];
 
-/* لمسات + قرص للتكبير + تحريك الكادر + تحديد هدف التتبع */
-function bindGestures(s){
-  const gs=s.gs,ptrs=new Map();
-  let G=null,pinch=null,pinched=0,hold=0,holdT=0,prevRate=1;
-  gs.onpointerdown=e=>{
-    const box=gs.getBoundingClientRect();
-    gs.setPointerCapture(e.pointerId);
-    ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
-    if(ptrs.size===2){
-      clearTimeout(holdT);clearTimeout(tapT);G=null;hold=0;pinched=1;
-      const[p1,p2]=[...ptrs.values()];
-      pinch={d:Math.hypot(p2.x-p1.x,p2.y-p1.y)||1,z:s.zoom,mx:(p1.x+p2.x)/2,my:(p1.y+p2.y)/2,px:s.panX,py:s.panY};
-      return;
-    }
-    if(ptrs.size>2)return;
-    pinch=null;pinched=0;
-    G={x:e.clientX,y:e.clientY,t:s.v.currentTime,m:'',side:e.clientX<box.left+box.width/2?'l':'r',w:box.width,h:Math.max(box.height,140),br:s.br,vo:s.v.volume,px:s.panX,py:s.panY};
-    clearTimeout(holdT);
-    if(!trkPanel)holdT=setTimeout(()=>{if(G&&!G.m&&s.u){hold=1;prevRate=s.v.playbackRate;s.v.playbackRate=2;hud('⏩ 2x')}},450);
-  };
-  gs.onpointermove=e=>{
-    if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
-    if(ptrs.size===2&&pinch){
-      const[p1,p2]=[...ptrs.values()];
-      const d=Math.hypot(p2.x-p1.x,p2.y-p1.y)||1,mx=(p1.x+p2.x)/2,my=(p1.y+p2.y)/2;
-      s.zoom=Math.max(1,Math.min(5,pinch.z*(d/pinch.d)));
-      s.panX=pinch.px+(mx-pinch.mx);s.panY=pinch.py+(my-pinch.my);
-      applyView(s);hud('🔍 '+(Math.round(s.zoom*10)/10)+'x');
-      return;
-    }
-    if(!G||hold||ptrs.size!==1)return;
-    const dx=e.clientX-G.x,dy=e.clientY-G.y;
-    if(!G.m){
-      const b=viewBounds(s);
-      if(s.zoom>1||(b.mx>0&&b.my>0)){if(Math.hypot(dx,dy)>8)G.m='pan';else return}
-      else if(b.mx>0){if(Math.abs(dx)>10&&Math.abs(dx)>=Math.abs(dy))G.m='pan';else if(Math.abs(dy)>14)G.m='v';else return}
-      else if(b.my>0){if(Math.abs(dy)>10&&Math.abs(dy)>=Math.abs(dx))G.m='pan';else if(Math.abs(dx)>14)G.m='h';else return}
-      else{if(Math.abs(dx)>14)G.m='h';else if(Math.abs(dy)>14)G.m='v';else return}
-      clearTimeout(holdT);
-    }
-    if(G.m==='pan'){if(s.track&&s.track.active)stopTrack(s);s.panX=G.px+dx;s.panY=G.py+dy;applyView(s)}
-    else if(G.m==='h'&&s.u){const d=s.v.duration||0;G.to=Math.max(0,Math.min(d,G.t+dx/G.w*Math.min(180,d)));hud((G.to>=G.t?'⏩ ':'⏪ ')+fmt(G.to))}
-    else if(G.m==='v'&&G.side==='l'){s.br=Math.max(.4,Math.min(2,G.br-dy/G.h*1.6));s.v.style.filter='brightness('+s.br+')';hud('☀ '+Math.round(s.br*100)+'%')}
-    else if(G.m==='v'){s.v.volume=Math.max(0,Math.min(1,G.vo-dy/G.h*1.4));hud('🔊 '+Math.round(s.v.volume*100)+'%')}
-  };
-  gs.onpointerup=gs.onpointercancel=async e=>{
-    ptrs.delete(e.pointerId);
-    clearTimeout(holdT);
-    if(pinch&&ptrs.size<2){pinch=null;return}
-    if(pinched){if(!ptrs.size)pinched=0;return}
-    if(!G)return;
-    const k=G;G=null;
-    if(hold){hold=0;s.v.playbackRate=prevRate;return}
-    if(k.m==='h'&&s.u){stopSkim(true);stopStut();s.v.currentTime=k.to;return}
-    if(k.m)return;
-    if(s.autoMuted&&s.v.muted){s.v.muted=false;s.autoMuted=false;syncUI();hud('🔊 تم تشغيل الصوت');if(s.u&&s.v.paused)playSlot(s);showCtl();return}
-    const idx=slots.indexOf(s);
-    if(idx!==act){sel(idx,true);showCtl();hud((soloAudio?'🎧 ':'')+'شاشة '+(idx+1));return}
+ storage.set("stutLen",settings.stutLen);
 
-    if(trkPanel&&s.u){
-      if(await ensureReadable(s)){
-        const pt=screenToVideoNorm(s,k.x,k.y);
-        if(trkMode==='tap'){initPatchTrack(s,pt.nx,pt.ny)}
-        else if(trkMode==='pose'){
-          if(!poseLM)await startPoseMode(s);
-          if(s.track&&s.track.mode==='pose')s.track.pickNearest={x:pt.nx,y:pt.ny};
-        }
-      }
-      return;
-    }
+ updateButtons();
 
-    const n=Date.now();
-    if(n-lastTap<300&&k.side===lastSide){clearTimeout(tapT);skip(k.side==='l'?-10:10,s);lastTap=n;return}
-    lastTap=n;lastSide=k.side;clearTimeout(tapT);tapT=setTimeout(toggleCtl,300);
-  };
-}
-
-/* ملء الشاشة */
-function fs(){if(document.fullscreenElement){document.exitFullscreen();return}
-  const p=$('pl').requestFullscreen&&$('pl').requestFullscreen();
-  if(p&&p.then)p.then(()=>{try{screen.orientation.lock('portrait').catch(()=>{})}catch(e){}})}
-$('fs').onclick=fs;
-document.onfullscreenchange=()=>{
-  if(document.fullscreenElement)$('bot').prepend($('mbar'),$('r1'));
-  else{vc.append($('mbar'),$('r1'));try{screen.orientation.unlock()}catch(e){}}
-  requestAnimationFrame(()=>{syncAllViews();syncAmbient(true)});
+ hud("↻ "+settings.stutLen+" ثانية");
 };
-addEventListener('resize',syncAllViews);
 
-/* أزرار القفل والإشعارات + الكيبورد */
-try{const ms=navigator.mediaSession;ms.setActionHandler('play',()=>playSlot(cur()));ms.setActionHandler('pause',()=>cur().v.pause());
-ms.setActionHandler('seekbackward',()=>skip(-10));ms.setActionHandler('seekforward',()=>skip(10))}catch(e){}
-addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA')return;const k=e.key,s=cur();if(!s)return;
-  if(k===' '){e.preventDefault();if(s.u)s.v.paused?playSlot(s):(stopSkim(true),stopStut(),s.v.pause())}
-  else if(k==='ArrowRight')skip(5);else if(k==='ArrowLeft')skip(-5);
-  else if(k==='ArrowUp'){s.v.volume=Math.min(1,s.v.volume+.1);hud('🔊 '+Math.round(s.v.volume*100)+'%')}
-  else if(k==='ArrowDown'){s.v.volume=Math.max(0,s.v.volume-.1);hud('🔊 '+Math.round(s.v.volume*100)+'%')}
-  else if(k==='f')fs();else if(k==='m'){s.v.muted=!s.v.muted;s.autoMuted=false;hud(s.v.muted?'🔇':'🔊')}
-  else if(k===']')setSpeed(Math.min(4,s.rate+.25));else if(k==='[')setSpeed(Math.max(.25,s.rate-.25));showCtl()});
+function stopSkim(){
+ if(skim)clearInterval(skim.timer);
 
-/* الحافظة والروابط + حماية الخروج من التطبيق */
-const vidU=t=>/^https?:\/\/\S+$/i.test(t)&&/\.(mp4|webm|m3u8|mkv|mov|m4v)(\?|$)/i.test(t);
-let cb=0;
-async function fromClip(){if(cb)return;cb=1;
-  try{const raw=(await navigator.clipboard.readText()).trim(),t=(raw.match(/https?:\/\/[^\s"'<>]+/i)||[raw])[0];
-    if(!vidU(t)||slots.some(x=>x.u===t))return;
-    if(!cur().u)loadSlot(cur(),t,slots.some(x=>x.u&&!x.v.paused&&!x.v.muted));
-  }catch(e){}finally{cb=0}}
-addEventListener('focus',fromClip);
-document.addEventListener('visibilitychange',()=>{
-  if(document.hidden)guardStop('🛡 تم الإيقاف والكتم');
-  else{syncAmbient(true);fromClip()}
+ skim=null;
+
+ $("skim").classList.remove("on");
+ $("skim").textContent="⚡ تصفح";
+}
+
+$("skim").onclick=()=>{
+ if(skim){
+  stopSkim();
+  hud("إيقاف التصفح");
+  return;
+ }
+
+ const s=activeSource();
+
+ if(!s?.u)return hud("شغل الفيديو أولاً");
+
+ const d=s.v.duration;
+
+ if(!Number.isFinite(d)||d<15){
+  return hud("الفيديو غير مناسب للتصفح");
+ }
+
+ stopPulse();
+
+ const step=d<120?10:d<600?20:d<1800?30:60;
+
+ skim={
+  s,
+  step,
+  timer:0,
+  start:performance.now()
+ };
+
+ $("skim").classList.add("on");
+ $("skim").textContent="⚡ "+step+"ث";
+
+ playSource(s);
+
+ skim.timer=setInterval(()=>{
+  if(!skim)return;
+
+  if(s.v.paused||activeSource()!==s){
+   stopSkim();
+   return;
+  }
+
+  if(s.v.seeking||s.v.readyState<3){
+   skim.start=performance.now();
+   return;
+  }
+
+  if(performance.now()-skim.start>=2500){
+   const next=s.v.currentTime+step;
+
+   if(next>=d-1){
+    stopSkim();
+    hud("انتهى التصفح");
+    return;
+   }
+
+   seekSource(s,next);
+
+   skim.start=performance.now();
+
+   hud("⚡ "+fmt(next));
+  }
+
+ },250);
+};
+
+/* =========================================================
+   الإضاءة المحيطية
+========================================================= */
+
+function applyAmbient(){
+ document.body.classList.toggle(
+  "amb",settings.ambient
+ );
+
+ $("ambBtn").classList.toggle(
+  "on",settings.ambient
+ );
+
+ $("ambBtn").textContent=settings.ambient?
+ "✨ إضاءة: شغّال":"✨ إضاءة محيطية";
+
+ document.documentElement.style.setProperty(
+  "--ambPower",settings.ambPower/100
+ );
+
+ document.documentElement.style.setProperty(
+  "--ambBlur",settings.ambBlur+"px"
+ );
+
+ const fixed=["red","purple","custom"]
+  .includes(settings.ambMode);
+
+ $("ambCanvas").hidden=fixed;
+
+ $("amb").style.background=
+ settings.ambMode==="red"?"#e0242b":
+ settings.ambMode==="purple"?"#7929e8":
+ settings.ambMode==="custom"?settings.ambColor:
+ "#e0242b";
+
+ $("amb").style.inset=
+ settings.ambMode==="cinema"?"-27px":
+ settings.ambMode==="soft"?"-8px":"-14px";
+
+ storage.set("ambient",settings.ambient);
+ storage.set("ambMode",settings.ambMode);
+ storage.set("ambPower",settings.ambPower);
+ storage.set("ambBlur",settings.ambBlur);
+ storage.set("ambColor",settings.ambColor);
+}
+
+function toggleAmbient(){
+ settings.ambient=!settings.ambient;
+
+ applyAmbient();
+
+ hud(settings.ambient?"✨ الإضاءة المحيطية":"إيقاف الإضاءة");
+}
+
+function drawAmbient(){
+ if(!settings.ambient||document.hidden)return;
+
+ if(["red","purple","custom"].includes(settings.ambMode)){
+  return;
+ }
+
+ const c=$("ambCanvas");
+ const ctx=c.getContext("2d");
+
+ const source=activeSource();
+
+ if(!source?.u)return;
+
+ try{
+  if(settings.ambMode==="multi"&&slots.length>1){
+   const box=grid.getBoundingClientRect();
+
+   if(!box.width||!box.height)return;
+
+   ctx.clearRect(0,0,c.width,c.height);
+
+   slots.forEach(s=>{
+    const v=sourceOf(s).v;
+
+    if(v.readyState<2)return;
+
+    const r=s.el.getBoundingClientRect();
+
+    ctx.drawImage(
+     v,
+     (r.left-box.left)/box.width*c.width,
+     (r.top-box.top)/box.height*c.height,
+     r.width/box.width*c.width,
+     r.height/box.height*c.height
+    );
+   });
+
+  }else if(source.v.readyState>=2){
+   ctx.globalAlpha=settings.ambMode==="soft"?.42:.8;
+
+   ctx.drawImage(source.v,0,0,c.width,c.height);
+
+   ctx.globalAlpha=1;
+  }
+ }catch{}
+}
+
+function ambientPanel(){
+ openSheet("✨ Ambient Pro");
+
+ toggleSetting(
+  "تفعيل الإضاءة",
+  settings.ambient,
+  v=>{
+   settings.ambient=v;
+   applyAmbient();
+  }
+ );
+
+ group([
+  ["dynamic","ديناميكي"],
+  ["cinema","سينمائي"],
+  ["soft","ناعم"],
+  ["red","أحمر"],
+  ["purple","بنفسجي"],
+  ["custom","مخصص"],
+  ["multi","متعدد"]
+ ].map(([id,name])=>({
+  name,
+  on:settings.ambMode===id,
+  fn:()=>{
+   settings.ambMode=id;
+   settings.ambient=true;
+
+   applyAmbient();
+   ambientPanel();
+  }
+ })),3);
+
+ rangeSetting(
+  "القوة",10,100,1,
+  settings.ambPower,
+  v=>{
+   settings.ambPower=v;
+   applyAmbient();
+  },"%"
+ );
+
+ rangeSetting(
+  "الانتشار",10,70,1,
+  settings.ambBlur,
+  v=>{
+   settings.ambBlur=v;
+   applyAmbient();
+  },"px"
+ );
+
+ if(settings.ambMode==="custom"){
+  const row=document.createElement("label");
+
+  row.className="setting";
+  row.textContent="لون الإضاءة";
+
+  const color=document.createElement("input");
+
+  color.type="color";
+  color.value=settings.ambColor;
+
+  color.oninput=()=>{
+   settings.ambColor=color.value;
+   applyAmbient();
+  };
+
+  row.append(color);
+
+  $("sheetBody").append(row);
+ }
+
+ note(
+  "تستخدم الإضاءة إطار الفيديو نفسه دون تشغيل نسخة فيديو إضافية."
+ );
+}
+
+/* =========================================================
+   عجلة الإبهام
+========================================================= */
+
+const wheelItems=[
+ {
+  icon:"🔊",name:"الصوت",
+  fn:()=>audioPanel()
+ },
+ {
+  icon:"⏩",name:"+10 ث",
+  fn:()=>skip(10)
+ },
+ {
+  icon:"⏯",name:"تشغيل",
+  fn:()=>togglePlayback()
+ },
+ {
+  icon:"🎚",name:"السرعة",
+  fn:()=>speedPanel()
+ },
+ {
+  icon:"🔁",name:"التكرار",
+  fn:()=>loopPanel()
+ },
+ {
+  icon:"⏪",name:"−10 ث",
+  fn:()=>skip(-10)
+ },
+ {
+  icon:"☀️",name:"السطوع",
+  fn:()=>{
+   const s=cur();
+
+   s.brightness=s.brightness>=1.95?.6:
+    s.brightness+.2;
+
+   applyView(s);
+
+   hud("☀ "+Math.round(s.brightness*100)+"%");
+  }
+ },
+ {
+  icon:"🔍",name:"التكبير",
+  fn:cycleZoom
+ }
+];
+
+wheelItems.forEach((item,i)=>{
+ const d=document.createElement("div");
+
+ d.className="wi";
+
+ const angle=i*Math.PI/4-Math.PI/2;
+
+ d.style.left=(102+Math.cos(angle)*75)+"px";
+ d.style.top=(102+Math.sin(angle)*75)+"px";
+
+ d.textContent=item.icon;
+
+ $("wheel").append(d);
 });
 
-/* تحميل الفيديو للذاكرة */
-async function toMemory(s){
-  if(!s||!s.u||isBlob(s.u)||/\.m3u8(\?|$)/i.test(s.u)||s.v.src.startsWith('blob:')||s.loading)return false;
-  s.loading=1;
-  try{
-    const r=await fetch(s.u);
-    if(!r.ok||+r.headers.get('content-length')>2e8)return false;
-    const u=URL.createObjectURL(await r.blob());
-    if(!slots.includes(s)){URL.revokeObjectURL(u);return false}
-    const t=s.v.currentTime,p=s.v.paused,sp=s.rate;s.swap=1;
-    await new Promise(ok=>{
-      s.v.addEventListener('loadeddata',()=>{s.v.currentTime=t;s.v.playbackRate=sp;if(!p)playSlot(s);s.swap=0;if(s===cur())syncAmbient(true);ok()},{once:true});
-      s.v.src=u;
-    });
-    hud('التكرار والتتبع جاهزين');
-    return true;
-  }catch(e){return false}finally{s.loading=0}
+let wheelState=null;
+
+function openWheel(x,y){
+ const cx=clamp(x,106,innerWidth-106);
+ const cy=clamp(y,106,innerHeight-106);
+
+ wheelState={cx,cy,index:-1};
+
+ $("wheel").style.left=(cx-102)+"px";
+ $("wheel").style.top=(cy-102)+"px";
+
+ $("wheel").hidden=false;
+
+ $("wheelCenter").textContent="اسحب";
+
+ clearTimeout(controlsTimer);
+
+ if(navigator.vibrate)navigator.vibrate(18);
 }
 
-/* تهيئة الشاشة الأولى + قراءة الرابط من #u= أو Share Target */
-makeSlot();
-applyGuard();
-applyOneHand();
-applyAmbUI();
-applyStutLenUI();
-updateLayout();
-const sp=new URLSearchParams(location.search);
-const shared=sp.get('url')||(sp.get('text')||'').match(/https?:\/\/[^\s"'<>]+/i)?.[0]||sp.get('u');
-const hu=new URLSearchParams(location.hash.slice(1)).get('u')||shared;
-if(hu&&/^https?:\/\//i.test(hu)){
-  resolveList([hu]).then(list=>{
-    if(!list||!list.length)return;
-    while(slots.length<list.length)makeSlot();
-    list.forEach((it,i)=>loadSlot(slots[i],it.url,i>0,it.name));
-    sel(0,false);
+function moveWheel(x,y){
+ if(!wheelState)return;
+
+ const dx=x-wheelState.cx;
+ const dy=y-wheelState.cy;
+
+ let index=-1;
+
+ if(Math.hypot(dx,dy)>32){
+  const angle=Math.atan2(dy,dx)+Math.PI/2;
+
+  index=(Math.round(angle/(Math.PI/4))+8)%8;
+ }
+
+ wheelState.index=index;
+
+ $("wheelCenter").textContent=
+ index>=0?wheelItems[index].name:"إلغاء";
+
+ document.querySelectorAll("#wheel .wi")
+  .forEach((el,i)=>{
+   el.classList.toggle("hot",i===index);
   });
-  history.replaceState(null,'',location.pathname);
+}
+
+function finishWheel(cancel=false){
+ if(!wheelState)return;
+
+ const index=wheelState.index;
+
+ wheelState=null;
+
+ $("wheel").hidden=true;
+
+ if(!cancel&&index>=0){
+  wheelItems[index].fn();
+ }
+
+ showControls();
+}
+
+/* =========================================================
+   الإيماءات
+========================================================= */
+
+function bindGestures(s){
+ const gs=s.gs;
+
+ const pointers=new Map();
+
+ let gesture=null;
+ let pinch=null;
+ let holdTimer=0;
+ let holding=false;
+ let oldRate=1;
+ let lastTap=0;
+ let lastX=0,lastY=0;
+ let tapTimer=0;
+ let pinched=false;
+
+ gs.oncontextmenu=e=>e.preventDefault();
+
+ function endHold(){
+  clearTimeout(holdTimer);
+
+  if(holding){
+   const real=sourceOf(s);
+
+   try{real.v.playbackRate=oldRate}catch{}
+
+   holding=false;
+  }
+ }
+
+ gs.onpointerdown=e=>{
+  if(e.button!==0)return;
+
+  gs.setPointerCapture(e.pointerId);
+
+  pointers.set(e.pointerId,{
+   x:e.clientX,y:e.clientY
+  });
+
+  if(pointers.size===2){
+   endHold();
+
+   clearTimeout(tapTimer);
+
+   if(wheelState)finishWheel(true);
+
+   const [a,b]=[...pointers.values()];
+
+   const rect=s.el.getBoundingClientRect();
+
+   pinch={
+    distance:Math.hypot(a.x-b.x,a.y-b.y)||1,
+    zoom:s.zoom,
+    x:s.x,
+    y:s.y,
+    mx:(a.x+b.x)/2-rect.left-rect.width/2,
+    my:(a.y+b.y)/2-rect.top-rect.height/2,
+    size:s.focus?.size||45
+   };
+
+   gesture=null;
+   pinched=true;
+
+   return;
+  }
+
+  if(pointers.size>2)return;
+
+  pinched=false;
+
+  const rect=s.el.getBoundingClientRect();
+  const real=sourceOf(s);
+
+  const lx=e.clientX-rect.left;
+  const ly=e.clientY-rect.top;
+
+  const edge=lx<rect.width*.13||
+   lx>rect.width*.87;
+
+  const focusHit=s.focus&&(
+   Math.abs(lx/rect.width*100-s.focus.x)<s.focus.size/2&&
+   Math.abs(ly/rect.height*100-s.focus.y)<s.focus.size/2
+  );
+
+  gesture={
+   x:e.clientX,
+   y:e.clientY,
+   mode:"",
+   side:lx<rect.width/2?"l":"r",
+   edge,
+   focusHit,
+   time:real.v.currentTime,
+   volume:real.volume,
+   brightness:s.brightness,
+   px:s.x,py:s.y,
+   fx:s.focus?.x||50,
+   fy:s.focus?.y||50,
+   w:rect.width,
+   h:Math.max(rect.height,120)
+  };
+
+  clearTimeout(holdTimer);
+
+  holdTimer=setTimeout(()=>{
+   if(!gesture||gesture.mode||!real.u)return;
+
+   if(gesture.edge&&settings.wheel&&
+    rect.width>180&&rect.height>160){
+
+    openWheel(gesture.x,gesture.y);
+    gesture.mode="wheel";
+
+   }else{
+    holding=true;
+
+    oldRate=real.v.playbackRate;
+
+    real.v.playbackRate=2;
+
+    hud("⏩ 2x",1000);
+   }
+  },470);
+ };
+
+ gs.onpointermove=e=>{
+  if(!pointers.has(e.pointerId))return;
+
+  pointers.set(e.pointerId,{
+   x:e.clientX,y:e.clientY
+  });
+
+  if(wheelState&&gesture?.mode==="wheel"){
+   moveWheel(e.clientX,e.clientY);
+   return;
+  }
+
+  if(pointers.size===2&&pinch){
+   const [a,b]=[...pointers.values()];
+
+   const dist=Math.hypot(a.x-b.x,a.y-b.y)||1;
+
+   const ratio=dist/pinch.distance;
+
+   if(s.focus){
+    s.focus.size=clamp(pinch.size*ratio,15,95);
+
+    renderMask(s);
+
+    hud("🎯 "+Math.round(s.focus.size)+"%");
+
+    return;
+   }
+
+   const rect=s.el.getBoundingClientRect();
+
+   const mx=(a.x+b.x)/2-rect.left-rect.width/2;
+   const my=(a.y+b.y)/2-rect.top-rect.height/2;
+
+   s.zoom=clamp(pinch.zoom*ratio,1,5);
+
+   const scale=s.zoom/pinch.zoom;
+
+   s.x=mx-(pinch.mx-pinch.x)*scale;
+   s.y=my-(pinch.my-pinch.y)*scale;
+
+   applyView(s);
+
+   hud("🔍 "+Number(s.zoom.toFixed(1))+"x");
+
+   return;
+  }
+
+  if(!gesture||holding||pointers.size!==1)return;
+
+  const dx=e.clientX-gesture.x;
+  const dy=e.clientY-gesture.y;
+
+  if(!gesture.mode){
+   if(Math.hypot(dx,dy)<10)return;
+
+   clearTimeout(holdTimer);
+
+   const b=bounds(s);
+
+   if(gesture.focusHit){
+    gesture.mode="mask";
+   }else if(
+    s.zoom>1||
+    (b.mx>1&&Math.abs(dx)>=Math.abs(dy))||
+    (b.my>1&&Math.abs(dy)>Math.abs(dx))
+   ){
+    gesture.mode="pan";
+   }else if(Math.abs(dx)>=Math.abs(dy)){
+    gesture.mode="seek";
+   }else{
+    gesture.mode="vertical";
+   }
+  }
+
+  const real=sourceOf(s);
+
+  if(gesture.mode==="mask"&&s.focus){
+   s.focus.x=clamp(
+    gesture.fx+dx/gesture.w*100,0,100
+   );
+
+   s.focus.y=clamp(
+    gesture.fy+dy/gesture.h*100,0,100
+   );
+
+   renderMask(s);
+
+  }else if(gesture.mode==="pan"){
+   s.x=gesture.px+dx;
+   s.y=gesture.py+dy;
+
+   applyView(s);
+
+  }else if(gesture.mode==="seek"&&real.u){
+   const d=real.v.duration;
+
+   if(!Number.isFinite(d))return;
+
+   gesture.target=clamp(
+    gesture.time+dx/gesture.w*Math.min(d,180),
+    0,d
+   );
+
+   hud(
+    (gesture.target>=gesture.time?"⏩ ":"⏪ ")+
+    fmt(gesture.target)
+   );
+
+  }else if(gesture.mode==="vertical"){
+   if(gesture.side==="l"){
+    s.brightness=clamp(
+     gesture.brightness-dy/gesture.h*1.6,
+     .4,2
+    );
+
+    applyView(s);
+
+    hud("☀ "+Math.round(s.brightness*100)+"%");
+
+   }else{
+    real.volume=clamp(
+     gesture.volume-dy/gesture.h*1.4,
+     0,1
+    );
+
+    applyAudio();
+
+    hud(
+     (settings.masterMute?"🔇 ":"🔊 ")+
+     Math.round(real.volume*100)+"%"
+    );
+   }
+  }
+ };
+
+ function finish(e,cancel=false){
+  pointers.delete(e.pointerId);
+
+  clearTimeout(holdTimer);
+
+  if(wheelState&&gesture?.mode==="wheel"){
+   finishWheel(cancel);
+   gesture=null;
+   return;
+  }
+
+  if(pinched){
+   if(pointers.size<2)pinch=null;
+   if(!pointers.size)pinched=false;
+   return;
+  }
+
+  if(holding){
+   endHold();
+   gesture=null;
+   return;
+  }
+
+  if(!gesture||cancel){
+   gesture=null;
+   return;
+  }
+
+  const g=gesture;
+  gesture=null;
+
+  if(g.mode==="seek"&&Number.isFinite(g.target)){
+   stopSkim();
+   stopPulse();
+
+   if(s===cur()||linkAll){
+    seekTo(g.target);
+   }else{
+    seekSource(sourceOf(s),g.target);
+   }
+
+   return;
+  }
+
+  if(g.mode)return;
+
+  const index=slots.indexOf(s);
+
+  if(index!==act){
+   selectSlot(index);
+   hud("شاشة "+(index+1));
+   return;
+  }
+
+  const now=Date.now();
+
+  const doubleTap=
+   now-lastTap<300&&
+   Math.hypot(g.x-lastX,g.y-lastY)<65;
+
+  if(doubleTap){
+   clearTimeout(tapTimer);
+   lastTap=0;
+
+   if(settings.smartZoom){
+    zoomAt(s,s.zoom>1.05?1:2.5,g.x,g.y,true);
+   }else{
+    skip(g.side==="l"?-10:10,sourceOf(s));
+   }
+
+   return;
+  }
+
+  lastTap=now;
+  lastX=g.x;
+  lastY=g.y;
+
+  clearTimeout(tapTimer);
+
+  tapTimer=setTimeout(toggleControls,290);
+ }
+
+ gs.onpointerup=e=>finish(e,false);
+ gs.onpointercancel=e=>finish(e,true);
+}
+
+/* =========================================================
+   الغرفة المظلمة وملء الشاشة
+========================================================= */
+
+function theaterActive(){
+ return dark||fakeFS||document.fullscreenElement===pl;
+}
+
+function arrangeTheater(){
+ if(theaterActive()){
+  $("bot").prepend($("mbar"),$("r1"));
+ }else{
+  vc.append($("mbar"),$("r1"));
+ }
+
+ $("exitDark").hidden=!theaterActive();
+
+ $("darkBtn").classList.toggle("on",dark);
+
+ $("darkBtn").textContent=dark?
+ "🌑 خروج":"🌑 غرفة مظلمة";
+
+ showControls();
+
+ requestAnimationFrame(()=>{
+  updateLayout();
+ });
+}
+
+function toggleDark(){
+ dark=!dark;
+
+ document.body.classList.toggle("dark",dark);
+
+ arrangeTheater();
+
+ hud(dark?"🌑 الغرفة المظلمة":"الوضع العادي");
+}
+
+async function toggleFullscreen(){
+ try{
+  if(document.fullscreenElement){
+   await document.exitFullscreen();
+   return;
+  }
+
+  if(fakeFS){
+   fakeFS=false;
+   pl.classList.remove("fakefs");
+   arrangeTheater();
+   return;
+  }
+
+  if(pl.requestFullscreen){
+   await pl.requestFullscreen();
+  }else{
+   throw Error();
+  }
+
+ }catch{
+  fakeFS=!fakeFS;
+
+  pl.classList.toggle("fakefs",fakeFS);
+
+  arrangeTheater();
+ }
+}
+
+document.addEventListener(
+ "fullscreenchange",arrangeTheater
+);
+
+$("exitDark").onclick=async()=>{
+ dark=false;
+ fakeFS=false;
+
+ document.body.classList.remove("dark");
+ pl.classList.remove("fakefs");
+
+ if(document.fullscreenElement){
+  try{await document.exitFullscreen()}catch{}
+ }
+
+ arrangeTheater();
+};
+
+function darkPanel(){
+ openSheet("🌑 إعدادات المشاهدة");
+
+ toggleSetting(
+  "عجلة التحكم بالإبهام",
+  settings.wheel,
+  v=>settings.wheel=v
+ );
+
+ toggleSetting(
+  "التكبير الذكي بالضغط مرتين",
+  settings.smartZoom,
+  v=>settings.smartZoom=v
+ );
+
+ toggleSetting(
+  "الانتقال السينمائي",
+  settings.cinema,
+  v=>{
+   settings.cinema=v;
+   updateLayout();
+  }
+ );
+
+ action("🎧 استوديو الصوت",audioPanel);
+ action("🎥 استوديو الكاميرا",cameraPanel);
+ action("🪟 تعدد الشاشات",multiPanel);
+
+ action("🖼 تجميد كادر",()=>{
+  closeSheet();
+  freezeFrame();
+ });
+
+ action("إغلاق الفيديوهات الحالية",()=>{
+  closeSheet();
+
+  clearAll();
+  createSlot();
+
+  $("ur").value="";
+  message();
+
+  dark=false;
+  fakeFS=false;
+
+  document.body.classList.remove("dark");
+  pl.classList.remove("fakefs");
+
+  if(document.fullscreenElement){
+   document.exitFullscreen().catch(()=>{});
+  }
+
+  try{navigator.mediaSession.metadata=null}catch{}
+
+  arrangeTheater();
+  updateLayout();
+
+  hud("تم إغلاق الفيديوهات");
+ },true);
+
+ note(
+  "اضغط مطولاً على طرف الفيديو لإظهار عجلة التحكم. "+
+  "اضغط مطولاً بالمنتصف لتفعيل سرعة 2x مؤقتاً."
+ );
+}
+
+/* =========================================================
+   اليد الواحدة والحماية
+========================================================= */
+
+function applyHand(){
+ document.body.classList.toggle(
+  "one-r",settings.hand===1
+ );
+
+ document.body.classList.toggle(
+  "one-l",settings.hand===2
+ );
+
+ $("oh").classList.toggle("on",settings.hand>0);
+
+ $("oh").textContent=
+ settings.hand===1?"✋ يمين":
+ settings.hand===2?"🤚 يسار":"✋ يد وحدة";
+
+ requestAnimationFrame(applyAllViews);
+}
+
+function cycleHand(){
+ settings.hand=(settings.hand+1)%3;
+
+ storage.set("hand",settings.hand);
+
+ applyHand();
+
+ hud(
+  settings.hand===1?"اليد اليمنى":
+  settings.hand===2?"اليد اليسرى":
+  "الوضع العادي"
+ );
+}
+
+function toggleGuard(){
+ settings.guard=!settings.guard;
+
+ storage.set("guard",settings.guard);
+
+ updateButtons();
+
+ hud(
+  settings.guard?"🛡 الحماية مفعلة":"الحماية متوقفة"
+ );
+}
+
+function updateButtons(){
+ $("grd").classList.toggle("on",settings.guard);
+
+ $("grd").textContent=settings.guard?
+ "🛡 حماية: شغّال":"🛡 حماية: طافي";
+
+ $("stutLen").textContent=settings.stutLen+"ث";
+
+ $("sync").classList.toggle("on",linkAll);
+}
+
+function syncUI(){
+ const s=activeSource();
+
+ if(!s)return;
+
+ $("spr").value=s.rate;
+
+ $("spv").textContent=
+ Number(s.rate.toFixed(2))+"x";
+
+ updateViewButtons();
+ updateTime();
+ updateAB();
+
+ syncPlaybackButtons();
+ updateButtons();
+}
+
+/* =========================================================
+   ربط الأزرار باللوحات
+========================================================= */
+
+longButton(
+ $("add"),
+ ()=>loadLinks(true),
+ multiPanel
+);
+
+longButton(
+ $("zm"),
+ cycleZoom,
+ cameraPanel
+);
+
+longButton(
+ $("fillBtn"),
+ cycleFill,
+ maskPanel
+);
+
+longButton(
+ $("spv"),
+ ()=>setSpeed(1),
+ speedPanel
+);
+
+longButton(
+ $("ba"),
+ setA,
+ loopPanel
+);
+
+longButton(
+ $("bb"),
+ setB,
+ loopPanel
+);
+
+longButton(
+ $("solo"),
+ soloToggle,
+ audioPanel
+);
+
+longButton(
+ $("grd"),
+ toggleGuard,
+ audioPanel
+);
+
+longButton(
+ $("ambBtn"),
+ toggleAmbient,
+ ambientPanel
+);
+
+longButton(
+ $("darkBtn"),
+ toggleDark,
+ darkPanel
+);
+
+longButton(
+ $("oh"),
+ cycleHand,
+ darkPanel
+);
+
+longButton(
+ $("fs"),
+ toggleFullscreen,
+ freezeFrame
+);
+
+/* =========================================================
+   الحلقة الرئيسية
+========================================================= */
+
+function tick(now){
+ if(!document.hidden){
+  if(pulse){
+   const s=pulse.s;
+
+   if(!slots.includes(s)||s.v.paused){
+    stopPulse();
+
+   }else if(!s.v.seeking&&
+    s.v.currentTime>=pulse.end-.018){
+
+    pulse.count++;
+
+    if(!pulse.held&&pulse.count>=3){
+     stopPulse();
+    }else{
+     seekSource(s,pulse.start);
+     pulseEffect();
+    }
+   }
+  }
+
+  uniqueSources().forEach(s=>{
+   if(!s.u||s.v.paused||s.v.seeking)return;
+
+   if(pulse?.s===s)return;
+
+   if(s.A!=null&&s.B!=null){
+    const margin=settings.loopImprove?
+     Math.min(.045,(s.B-s.A)*.12):0;
+
+    if(s.v.currentTime>=s.B-margin){
+     seekSource(s,s.A);
+    }
+   }
+  });
+
+  if(director){
+   const d=director;
+   const s=d.s;
+
+   if(!slots.includes(s)||s.presets.length<2){
+    stopDirector();
+
+   }else if(!s.v.paused){
+    const t=s.v.currentTime;
+
+    if(t<d.last-.3){
+     d.next=t+settings.directorTime;
+    }
+
+    if(t>=d.next){
+     const length=s.presets.length;
+
+     if(settings.directorOrder==="random"){
+      let index=d.index;
+
+      while(index===d.index){
+       index=Math.floor(Math.random()*length);
+      }
+
+      d.index=index;
+     }else{
+      d.index=(d.index+1)%length;
+     }
+
+     restorePreset(
+      s,s.presets[d.index],
+      settings.directorSmooth
+     );
+
+     d.next=t+settings.directorTime;
+    }
+
+    d.last=t;
+   }
+  }
+
+  if(ramp)runRamp(now);
+
+  if(echo&&now-lastEcho>400){
+   syncEcho();
+   lastEcho=now;
+  }
+
+  if(now-lastCrop>33){
+   drawCrops();
+   lastCrop=now;
+  }
+
+  if(settings.ambient&&now-lastAmb>100){
+   drawAmbient();
+   lastAmb=now;
+  }
+ }
+
+ requestAnimationFrame(tick);
+}
+
+/* =========================================================
+   الكيبورد وأزرار النظام
+========================================================= */
+
+window.addEventListener("keydown",e=>{
+ const tag=e.target.tagName;
+
+ if(["INPUT","TEXTAREA","SELECT"].includes(tag))return;
+
+ if(e.key==="Escape"){
+  if(!$("overlay").hidden){
+   closeSheet();
+  }else if(dark||fakeFS){
+   $("exitDark").click();
+  }
+
+  return;
+ }
+
+ if(e.key===" "&&tag!=="BUTTON"){
+  e.preventDefault();
+  togglePlayback();
+ }
+
+ if(e.key==="ArrowRight"){
+  e.preventDefault();
+  skip(5);
+ }
+
+ if(e.key==="ArrowLeft"){
+  e.preventDefault();
+  skip(-5);
+ }
+
+ if(e.key==="ArrowUp"||e.key==="ArrowDown"){
+  e.preventDefault();
+
+  const s=activeSource();
+
+  s.volume=clamp(
+   s.volume+(e.key==="ArrowUp"?.05:-.05),
+   0,1
+  );
+
+  applyAudio();
+
+  hud("🔊 "+Math.round(s.volume*100)+"%");
+ }
+
+ if(e.key.toLowerCase()==="f"){
+  toggleFullscreen();
+ }
+
+ if(e.key.toLowerCase()==="m"){
+  if(settings.masterMute)unlockAudio();
+  else muteAll();
+ }
+
+ if(e.key.toLowerCase()==="d"){
+  toggleDark();
+ }
+
+ if(e.key==="]"){
+  setSpeed(activeSource().rate+.25);
+ }
+
+ if(e.key==="["){
+  setSpeed(activeSource().rate-.25);
+ }
+
+ showControls();
+});
+
+try{
+ const ms=navigator.mediaSession;
+
+ ms.metadata=null;
+
+ ms.setActionHandler("play",()=>{
+  playSource(activeSource());
+ });
+
+ ms.setActionHandler("pause",()=>{
+  activeSource().v.pause();
+ });
+
+ ms.setActionHandler("seekbackward",()=>skip(-10));
+ ms.setActionHandler("seekforward",()=>skip(10));
+
+}catch{}
+
+window.addEventListener("resize",()=>{
+ requestAnimationFrame(()=>{
+  applyAllViews();
+  applyAudio();
+ });
+});
+
+/* =========================================================
+   التهيئة
+========================================================= */
+
+createSlot();
+
+applyHand();
+applyAmbient();
+updateButtons();
+updateLayout();
+
+requestAnimationFrame(tick);
+
+/*
+ استقبال رابط مشاركة بدون قراءة الحافظة تلقائياً.
+ لا يتم تشغيل رابط خارجي أو إرساله للخدمة دون إجراء المستخدم.
+*/
+
+const params=new URLSearchParams(location.search);
+
+const incoming=
+ new URLSearchParams(location.hash.slice(1)).get("u")||
+ params.get("url")||
+ params.get("u")||
+ (params.get("text")||"").match(/https?:\/\/[^\s"'<>]+/i)?.[0];
+
+if(incoming&&validURL(incoming)){
+ $("ur").value=incoming;
+
+ try{
+  history.replaceState(null,"",location.pathname);
+ }catch{}
 }
 </script>
 </body>
